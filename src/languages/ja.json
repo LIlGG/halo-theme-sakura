@@ -219,6 +219,9 @@
   "theme": {
     "change_button_text": "テーマ切り替え | SCHEME TOOL"
   },
+  "language": {
+    "switch": "言語を切り替え"
+  },
   "common": {
     "days": "{{ count }} 日",
     "hours": "{{ count }} 時間",

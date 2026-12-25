@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 96" preserveAspectRatio="xMaxYMax slice">
+  <path d="M84 89 Q142 54 196 72 T260 64 L260 96 L84 96 Z" fill="#8b96a6" fill-opacity="0.16" />
+  <g fill="#5b6778" fill-opacity="0.72">
+    <rect x="209.2" y="10" width="1.6" height="14" />
+    <path d="M204 24 H216 L214 31 H206 Z" />
+    <path d="M201 31 H219 L216.5 39 H203.5 Z" />
+    <path d="M200 39 H220 L217.5 47 H202.5 Z" />
+    <path d="M199 47 H221 L218.5 55 H201.5 Z" />
+    <path d="M198 55 H222 L219.5 63 H200.5 Z" />
+    <path d="M197 63 H223 L220.5 71 H199.5 Z" />
+    <path d="M194 71 H226 L229 89 H191 Z" />
+  </g>
+  <g fill="#6c788a" fill-opacity="0.54">
+    <path d="M134 59 Q158 52 182 59 L180 62 Q158 56 136 62 Z" />
+    <rect x="142" y="62" width="3.2" height="27" />
+    <rect x="156.4" y="62" width="3.2" height="27" />
+    <rect x="170.8" y="62" width="3.2" height="27" />
+    <rect x="140" y="66" width="36" height="2.6" />
+  </g>
+  <circle cx="158" cy="40" r="6" fill="#e69e6c" fill-opacity="0.34" />
+  <path d="M98 89 L258 89" stroke="#7c8798" stroke-opacity="0.3" stroke-width="1.2" />
+</svg>

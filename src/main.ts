@@ -12,6 +12,7 @@ import locI18next from "loc-i18next";
 import { I18nFormat } from "./utils/i18nFormat";
 
 const pageModules = import.meta.glob("./page/*.ts");
+const languageModules = import.meta.glob<{ default: Record<string, unknown> }>("./languages/*.json");
 
 /* 核心启动，通常不建议也不应当由用户调用，只能由启动代码使用  */
 interface Sakura {
@@ -254,6 +255,22 @@ export class SakuraApp implements Sakura {
     // TODO 触发属性挂载完成事件
   }
 
+  private getMultilingualLocale(): string | undefined {
+    const queryLocale = new URLSearchParams(window.location.search).get("lng");
+    if (queryLocale) {
+      return undefined;
+    }
+    const locale = this.getPageConfig("multilingualLocale");
+    if (typeof locale !== "string") {
+      return undefined;
+    }
+    const trimmed = locale.trim();
+    if (!trimmed) {
+      return undefined;
+    }
+    return trimmed;
+  }
+
   protected mountGlobalFunction() {
     // 注册sakura toast 组件
     const isToast = sakura.getThemeConfig("toast", "open_toast", Boolean)?.valueOf();
@@ -273,6 +290,8 @@ export class SakuraApp implements Sakura {
       });
     }
 
+    const multilingualLocale = this.getMultilingualLocale();
+
     // 挂载 i18n
     if (!Object.getOwnPropertyDescriptor(sakura, "$t")) {
       const backends: Array<any> = [
@@ -283,9 +302,14 @@ export class SakuraApp implements Sakura {
             language: LocaleCode,
             // @ts-ignore
             namespace: Namespace,
-            callback: (errorValue: unknown, translations: null | [Namespace]) => void
+            callback: (errorValue: unknown, translations: null | Record<string, unknown>) => void
           ) {
-            import(`./languages/${language}.json`)
+            const loader = languageModules[`./languages/${language}.json`];
+            if (!loader) {
+              callback(new Error(`Missing language bundle: ${language}`), null);
+              return;
+            }
+            loader()
               .then((resources) => {
                 callback(null, resources.default);
               })
@@ -293,77 +317,88 @@ export class SakuraApp implements Sakura {
                 callback(error, null);
               });
           },
-          init: () => { },
+          init: () => {},
         },
       ];
       if (import.meta.env.MODE !== "development") {
-        backends.unshift(LocalStorageBackend)
+        backends.unshift(LocalStorageBackend);
       }
+
+      const initOptions: Parameters<typeof i18next.init>[0] = {
+        backend: {
+          backends,
+          backendOptions: [
+            {
+              prefix: "i18next_sakura_",
+              defaultVersion: sakura.getPageConfig("version"),
+            },
+          ],
+        },
+        debug: import.meta.env.MODE === "development",
+        lowerCaseLng: true,
+        cleanCode: true,
+        interpolation: {
+          format: function (value, format, lng, edit) {
+            const params = edit?.params;
+            switch (format) {
+              case "datetimeFormat":
+                let options = params?.options;
+                if (!options) {
+                  switch (sakura.getThemeConfig("general", "date_format", String)?.valueOf()) {
+                    case "time":
+                      options = {
+                        hour: "numeric",
+                        minute: "numeric",
+                        second: "numeric",
+                      };
+                      break;
+                    case "datetime":
+                      options = {
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                        hour: "numeric",
+                        minute: "numeric",
+                        second: "numeric",
+                      };
+                      break;
+                    case "date":
+                    default:
+                      options = {
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                      };
+                      break;
+                  }
+
+                  if (sakura.getThemeConfig("general", "hour12", Boolean)?.valueOf()) {
+                    options.hour12 = true;
+                  }
+                }
+                return I18nFormat.DateTimeFormat(value, lng, options, params?.separator);
+              case "relativeTimeFormat":
+                return I18nFormat.RelativeTimeFormat(value, lng);
+              default:
+                return value;
+            }
+          },
+          escapeValue: false,
+        },
+      };
+
+      if (multilingualLocale) {
+        initOptions.lng = multilingualLocale;
+        initOptions.fallbackLng = "en";
+        initOptions.detection = {
+          caches: [],
+        };
+      }
+
       i18next
         .use(LanguageDetector)
         .use(Backend)
-        .init({
-          backend: {
-            backends,
-            backendOptions: [
-              {
-                prefix: "i18next_sakura_",
-                defaultVersion: sakura.getPageConfig("version"),
-              },
-            ],
-          },
-          debug: import.meta.env.MODE === "development" ? true : false,
-          lowerCaseLng: true,
-          cleanCode: true,
-          interpolation: {
-            format: function (value, format, lng, edit) {
-              const params = edit?.params;
-              switch (format) {
-                case "datetimeFormat":
-                  let options = params?.options;
-                  if (!options) {
-                    switch (sakura.getThemeConfig("general", "date_format", String)?.valueOf()) {
-                      case "time":
-                        options = {
-                          hour: "numeric",
-                          minute: "numeric",
-                          second: "numeric",
-                        };
-                        break;
-                      case "datetime":
-                        options = {
-                          year: "numeric",
-                          month: "2-digit",
-                          day: "2-digit",
-                          hour: "numeric",
-                          minute: "numeric",
-                          second: "numeric",
-                        };
-                        break;
-                      case "date":
-                      default:
-                        options = {
-                          year: "numeric",
-                          month: "2-digit",
-                          day: "2-digit",
-                        };
-                        break;
-                    }
-
-                    if (sakura.getThemeConfig("general", "hour12", Boolean)?.valueOf()) {
-                      options.hour12 = true;
-                    }
-                  }
-                  return I18nFormat.DateTimeFormat(value, lng, options, params?.separator);
-                case "relativeTimeFormat":
-                  return I18nFormat.RelativeTimeFormat(value, lng);
-                default:
-                  return value;
-              }
-            },
-            escapeValue: false,
-          },
-        })
+        .init(initOptions)
         .then((t) => {
           let i18nReadyEvent = this.events.get("sakura:i18n");
           if (!i18nReadyEvent) {
@@ -393,6 +428,10 @@ export class SakuraApp implements Sakura {
             enumerable: false,
           });
         });
+    } else if (multilingualLocale && i18next.language?.toLowerCase() !== multilingualLocale.toLowerCase()) {
+      i18next.changeLanguage(multilingualLocale).then(() => {
+        sakura.$localize("[data-i18n]");
+      });
     } else {
       sakura.$localize("[data-i18n]");
     }

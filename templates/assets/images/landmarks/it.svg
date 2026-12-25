@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 96" preserveAspectRatio="xMaxYMax slice">
+  <g fill="#636d7c" fill-opacity="0.66">
+    <path d="M134 52 H198 V89 H134 Z" />
+    <rect x="132" y="48" width="68" height="4" rx="1" />
+    <g fill="#ffffff" fill-opacity="0.36">
+      <path d="M142 89 V77 Q146 72 150 77 V89 Z" />
+      <path d="M158 89 V77 Q162 72 166 77 V89 Z" />
+      <path d="M174 89 V77 Q178 72 182 77 V89 Z" />
+      <path d="M142 68 V59 Q146 55 150 59 V68 Z" />
+      <path d="M158 68 V59 Q162 55 166 59 V68 Z" />
+      <path d="M174 68 V59 Q178 55 182 59 V68 Z" />
+    </g>
+  </g>
+  <g transform="rotate(6 226 88)" fill="#788292" fill-opacity="0.62">
+    <rect x="218" y="30" width="16" height="58" rx="1" />
+    <rect x="220" y="23" width="12" height="7" rx="1" />
+    <line x1="217" y1="44" x2="235" y2="44" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.4" />
+    <line x1="217" y1="58" x2="235" y2="58" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.4" />
+    <line x1="217" y1="72" x2="235" y2="72" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.4" />
+  </g>
+  <path d="M110 89 L258 89" stroke="#7c8798" stroke-opacity="0.3" stroke-width="1.2" />
+</svg>

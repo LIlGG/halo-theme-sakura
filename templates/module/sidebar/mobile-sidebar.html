@@ -38,7 +38,12 @@
 
     <th:block th:if="${pluginFinder.available('PluginSearchWidget', '>=1.5.0')}">
       <div class="search">
-        <form class="search-form" method="get" action="/search" role="search">
+        <form
+          class="search-form"
+          method="get"
+          th:action="${multilingualFinder != null ? multilingualFinder.localizeUrl('/search') : '/search'}"
+          role="search"
+        >
           <input
             class="m-search-input"
             type="search"
@@ -51,6 +56,7 @@
     </th:block>
 
     <th:block th:replace="~{module/header/menu}"></th:block>
+    <th:block th:replace="~{module/header/language :: mobile-language}"></th:block>
     <div class="footer">
       <p>
         ©

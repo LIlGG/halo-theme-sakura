@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 96" preserveAspectRatio="xMaxYMax slice">
+  <path d="M100 84 Q145 78 190 84 T260 83 L260 96 L100 96 Z" fill="#7aa4c4" fill-opacity="0.22" />
+  <g fill="#636e7e" fill-opacity="0.68">
+    <rect x="182" y="32" width="24" height="53" />
+    <rect x="179" y="28" width="30" height="5" rx="1" />
+    <rect x="164" y="62" width="60" height="23" fill-opacity="0.58" />
+    <circle cx="168" cy="61" r="4" />
+    <circle cx="220" cy="61" r="4" />
+  </g>
+  <g>
+    <rect x="128" y="71" width="24" height="13" rx="3" fill="#e8b84b" fill-opacity="0.84" />
+    <rect x="131" y="74" width="6" height="5" rx="1" fill="#ffffff" fill-opacity="0.65" />
+    <rect x="140" y="74" width="6" height="5" rx="1" fill="#ffffff" fill-opacity="0.65" />
+  </g>
+  <path d="M108 89 L258 89" stroke="#7c8798" stroke-opacity="0.3" stroke-width="1.2" />
+</svg>

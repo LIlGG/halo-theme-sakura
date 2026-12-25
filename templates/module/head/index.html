@@ -35,6 +35,7 @@
       [/]
       'version': '[(${theme.spec.version})]',
       'showSearchModal': [(${pluginFinder.available('PluginSearchWidget', '>=1.5.0')})],
+      'multilingualLocale': /*[[${multilingualFinder != null and multilingualFinder.enabled() and multilingualFinder.current() != null ? multilingualFinder.current().locale : null}]]*/ null,
     }
   </script>
 </th:block>

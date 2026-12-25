@@ -56,6 +56,10 @@ pjax.doRequest = function (
   request.onreadystatechange = function () {
     if (request.readyState === 4) {
       if (request.status === 200) {
+        const contentType = request.getResponseHeader("content-type") || "";
+        if (!contentType || contentType.toLowerCase().includes("text/html")) {
+          syncDocumentAttributesFromHtml(request.responseText);
+        }
         callback(request.responseText, request, location, options);
       } else if (request.status !== 0) {
         callback(null, request, location, options);
@@ -114,6 +118,30 @@ pjax.doRequest = function (
   request.send(requestPayload);
 
   return request;
+};
+
+const syncDocumentAttributesFromHtml = function (responseHtml: string) {
+  if (!responseHtml) {
+    return;
+  }
+  const parsedDoc = new DOMParser().parseFromString(responseHtml, "text/html");
+  const nextHtml = parsedDoc.documentElement;
+  if (!nextHtml) {
+    return;
+  }
+
+  const nextLang = nextHtml.getAttribute("lang");
+  if (!nextLang) {
+    return;
+  }
+  document.documentElement.setAttribute("lang", nextLang);
+
+  const nextDir = nextHtml.getAttribute("dir");
+  if (nextDir === "ltr" || nextDir === "rtl") {
+    document.documentElement.setAttribute("dir", nextDir);
+  } else {
+    document.documentElement.removeAttribute("dir");
+  }
 };
 
 const updateQueryString = function (uri: string, key: string, value: number) {

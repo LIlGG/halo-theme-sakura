@@ -44,7 +44,7 @@ export class Events {
       }
       const action = form.action;
       const keyword = form.keyword;
-      sakura.$pjax.loadUrl(`${action}?${keyword.name}=${keyword.value}`);
+      sakura.$pjax.loadUrl(`${action}?${encodeURIComponent(keyword.name)}=${encodeURIComponent(keyword.value)}`);
       jsSearchModal.classList.remove("is-visible");
       sakura.$pjax.refresh();
 

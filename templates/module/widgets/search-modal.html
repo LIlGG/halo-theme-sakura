@@ -1,5 +1,10 @@
 <th:block th:fragment="search-inner">
-  <form class="search-form search-form-modal" method="get" action="/search" role="search">
+  <form
+    class="search-form search-form-modal"
+    method="get"
+    th:action="${multilingualFinder != null ? multilingualFinder.localizeUrl('/search') : '/search'}"
+    role="search"
+  >
     <div class="search-form-inner">
       <p data-i18n="search.search_modal.title"></p>
       <div class="search-form-input">

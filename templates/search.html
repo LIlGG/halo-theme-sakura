@@ -26,7 +26,12 @@
       </th:block>
       <th:block th:unless="${searchResult.total gt 0}">
         <div class="search-box">
-          <form class="search-form-inner" method="get" action="/search" role="search">
+          <form
+            class="search-form-inner"
+            method="get"
+            th:action="${multilingualFinder != null ? multilingualFinder.localizeUrl('/search') : '/search'}"
+            role="search"
+          >
             <span class="iconify icon-search" data-icon="solar:magnifer-outline"> </span>
             <input
               type="search"

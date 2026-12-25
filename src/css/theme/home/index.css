@@ -24,7 +24,8 @@
       }
     }
 
-    &:hover {
+    &:hover,
+    &:has(.header-language-switcher[open]) {
       & .header-inner {
         position: fixed;
         top: 0;

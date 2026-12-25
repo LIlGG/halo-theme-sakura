@@ -226,6 +226,9 @@
   "theme": {
     "change_button_text": "Switch Theme | SCHEME TOOL"
   },
+  "language": {
+    "switch": "Switch language"
+  },
   "common": {
     "days": "{{ count }} day(s)",
     "days_one": "{{ count }} day",
