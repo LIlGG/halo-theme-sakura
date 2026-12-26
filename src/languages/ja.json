@@ -24,6 +24,7 @@
     "next": "Next Post",
     "visits": "{{ visit }} 回読む",
     "reward": "賞",
+    "reward_button": "サポート",
     "license": "表示 - 非営利 - 継承 4.0 国際 (CC BY-NC-SA 4.0)",
     "copyright_template_html": {
       "info": "# 商用引用は著者に連絡して許可を得てください、非商用引用の場合は出典を明記してください。<br>",

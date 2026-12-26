@@ -31,34 +31,46 @@ export default class Post {
   }
 
   /**
-   * 自动计算打赏弹出位置
-   * 子菜单位置为：父菜单宽度 / 2 - 子菜单宽度 / 2
+   * 注册文章赞赏按钮交互（支持点击展开、点击外部与 Esc 关闭）
    */
   @documentFunction()
   public autoCalculateSubmenuPosition() {
-    const reword = sakura.getThemeConfig("post", "reward", Array<ThemeConfig>);
-    if (!reword || reword.length === 0) {
+    const reward = sakura.getThemeConfig("post", "reward", Array<ThemeConfig>);
+    if (!reward || reward.length === 0) {
       return;
     }
-    const rewordOpenElement = document.querySelector(".reward-open") as HTMLElement;
-    if (!rewordOpenElement) {
+    const wrapper = document.querySelector<HTMLElement>(".single-reward .reward-wrapper");
+    const trigger = wrapper?.querySelector<HTMLButtonElement>(".reward-open");
+    if (!wrapper || !trigger || wrapper.dataset.rewardBound === "true") {
       return;
     }
-    const rewardMainElement = rewordOpenElement.querySelector(".reward-main") as HTMLElement;
-    if (!rewardMainElement) {
-      return;
-    }
+    wrapper.dataset.rewardBound = "true";
 
-    const parentWidth = rewordOpenElement.offsetWidth;
-    // 由于 rewardMainElement 为隐藏元素，因此需要先显示出来，才能获取到其宽度
-    rewardMainElement.style.visibility = "hidden";
-    rewardMainElement.style.display = "block";
-    const subWidth = rewardMainElement.offsetWidth;
-    console.log(parentWidth, subWidth);
-    rewardMainElement.style.display = "none";
-    rewardMainElement.style.visibility = "visible";
-    const subLeft = parentWidth / 2 - subWidth / 2;
-    rewardMainElement.style.left = `${subLeft}px`;
+    const setOpen = (open: boolean) => {
+      wrapper.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+    };
+
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      setOpen(!wrapper.classList.contains("is-open"));
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!wrapper.classList.contains("is-open")) {
+        return;
+      }
+      if (event.target instanceof Node && wrapper.contains(event.target)) {
+        return;
+      }
+      setOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && wrapper.classList.contains("is-open")) {
+        setOpen(false);
+      }
+    });
   }
 
   /**
