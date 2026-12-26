@@ -1,4 +1,4 @@
-import { documentFunction, sakura } from "../main";
+import { documentFunction, sakura, type ThemeConfig } from "../main";
 
 export class Utils {
   /**
@@ -13,7 +13,7 @@ export class Utils {
   }
 
   /**
-   * 注册吸底模式 APlayer (Fixed APlayer)
+   * 注册吸底模式 APlayer (Fixed APlayer)，支持 Meting 主备多节点故障转移及本地自定义歌单降级
    */
   @documentFunction(false)
   public registerFixedAPlayer() {
@@ -22,92 +22,177 @@ export class Utils {
       return;
     }
 
-    const musicHost = sakura.getThemeConfig("additional", "aplayer_host", String)?.valueOf();
-    const musicServer = sakura.getThemeConfig("additional", "aplayer_server", String)?.valueOf();
-    const musicType = sakura.getThemeConfig("additional", "aplayer_type", String)?.valueOf();
-    const musicId = sakura.getThemeConfig("additional", "aplayer_id", String)?.valueOf();
+    const sourceMode = sakura.getThemeConfig("additional", "aplayer_source_mode", String)?.valueOf() || "meting";
+    const primaryHost = sakura.getThemeConfig("additional", "aplayer_host", String)?.valueOf() || "";
+    const backupHostsRaw = sakura.getThemeConfig("additional", "aplayer_backup_hosts", String)?.valueOf() || "";
+    const musicServer = sakura.getThemeConfig("additional", "aplayer_server", String)?.valueOf() || "netease";
+    const musicType = sakura.getThemeConfig("additional", "aplayer_type", String)?.valueOf() || "playlist";
+    const musicId = sakura.getThemeConfig("additional", "aplayer_id", String)?.valueOf() || "";
     const lyricsEnabled = sakura.getThemeConfig("additional", "aplayer_lrc", Boolean)?.valueOf() !== false;
 
-    // http://example.com/api.php?server=:server&type=:type&id=:id&r=:r
-    const musicAPI = `${musicHost}?server=${musicServer}&type=${musicType}&id=${musicId}&r=${Math.random()}`;
+    const getCustomPlaylist = (): Array<{ name: string; artist: string; url: string; cover: string; lrc?: string }> => {
+      const wrappedPlaylist = sakura.getThemeConfig(
+        "additional",
+        "aplayer_custom_playlist",
+        Array<ThemeConfig>
+      ) as unknown as Array<unknown>;
+      const rawPlaylist = Array.isArray(wrappedPlaylist?.[0])
+        ? (wrappedPlaylist[0] as Array<Record<string, string>>)
+        : (wrappedPlaylist as Array<Record<string, string>>);
+      if (!Array.isArray(rawPlaylist)) {
+        return [];
+      }
+      return rawPlaylist
+        .filter((track) => track && typeof track.url === "string" && track.url.trim().length > 0)
+        .map((track) => ({
+          name: (track.name || "Untitled").trim(),
+          artist: (track.artist || "").trim(),
+          url: track.url.trim(),
+          cover: (track.cover || "/themes/theme-sakura/assets/images/default/avatar.webp").trim(),
+          lrc: typeof track.lrc === "string" && track.lrc.trim().length > 0 ? track.lrc.trim() : undefined,
+        }));
+    };
 
-    fetch(musicAPI)
-      .then((response) => response.json())
-      .then((data) => {
-        // @ts-ignore
-        import("aplayer").then(async (module) => {
-          await import("aplayer/dist/APlayer.min.css");
-          const APlayer = module.default;
-          const aplayerElement = createFixedAPlayerElement();
-          const flxedAplayerOptions = {
-            container: aplayerElement,
-            mini: true,
-            fixed: true,
-            autoplay: sakura.getThemeConfig("additional", "aplayer_autoplay", Boolean)?.valueOf() || false,
-            mutex: true,
-            lrcType: 3,
-            preload: sakura.getThemeConfig("additional", "aplayer_preload", String)?.valueOf() || "auto",
-            theme: sakura.getThemeConfig("additional", "aplayer_theme", String)?.valueOf() || "#2980b9",
-            loop: "all",
-            order: sakura.getThemeConfig("additional", "aplayer_order", String)?.valueOf() || "list",
-            volume: sakura.getThemeConfig("additional", "aplayer_volume", Number)?.valueOf() || null,
-            listFolded: false,
-            listMaxHeight: "250px",
-            customAudioType: null,
-            storageName: "sakura",
-            audio: {},
-          };
+    const buildMetingHosts = (): string[] => {
+      const candidates = [primaryHost, ...backupHostsRaw.split(/\r?\n/)]
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+      return Array.from(new Set(candidates));
+    };
 
-          flxedAplayerOptions.audio = data;
-          const fixAplayer = new APlayer(flxedAplayerOptions);
-          const lrcButton = aplayerElement.querySelector(".aplayer-icon-lrc");
-          const miniSwitcher = aplayerElement.querySelector(".aplayer-miniswitcher");
-          const playlist = aplayerElement.querySelector(".aplayer-list");
-          let lyricsManuallyHidden = false;
+    const fetchMetingFromHost = async (host: string): Promise<Array<Record<string, any>>> => {
+      const separator = host.includes("?") ? "&" : "?";
+      const apiUrl = `${host}${separator}server=${encodeURIComponent(musicServer)}&type=${encodeURIComponent(
+        musicType
+      )}&id=${encodeURIComponent(musicId)}&r=${Math.random()}`;
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 6000);
+      try {
+        const response = await fetch(apiUrl, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error("Empty Meting playlist");
+        }
+        return data;
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    };
 
-          const hideLyrics = () => {
-            fixAplayer.lrc.hide();
-            lrcButton?.classList.add("aplayer-icon-lrc-inactivity");
-          };
-          const showLyricsAutomatically = () => {
-            if (!lyricsEnabled || lyricsManuallyHidden) {
-              return;
-            }
-            fixAplayer.lrc.show();
-            lrcButton?.classList.remove("aplayer-icon-lrc-inactivity");
-          };
+    const loadMetingWithFailover = async (): Promise<Array<Record<string, any>>> => {
+      const hosts = buildMetingHosts();
+      for (const host of hosts) {
+        try {
+          const tracks = await fetchMetingFromHost(host);
+          if (tracks.length > 0) {
+            return tracks;
+          }
+        } catch (error) {
+          console.warn(`APlayer Meting host failed (${host}):`, error);
+        }
+      }
+      return [];
+    };
 
-          hideLyrics();
-          // 为按钮增加 hover
-          aplayerElement.querySelector(".aplayer-body")?.classList.add("ap-hover");
-          fixAplayer.on("play", showLyricsAutomatically);
-          fixAplayer.on("listshow", showLyricsAutomatically);
-          miniSwitcher?.addEventListener("click", () => {
-            if (fixAplayer.mode === "normal" && !playlist?.classList.contains("aplayer-list-hide")) {
-              showLyricsAutomatically();
-            }
-          });
-          lrcButton?.addEventListener("click", () => {
-            lyricsManuallyHidden = lrcButton.classList.contains("aplayer-icon-lrc-inactivity");
-          });
-        });
-      })
-      .catch((error) => {
-        console.error("APlayer API Error: ", error);
-      });
+    const resolvePlaylist = async (): Promise<{ tracks: Array<Record<string, any>>; lrcType: number }> => {
+      if (sourceMode === "custom") {
+        const tracks = getCustomPlaylist();
+        const hasInlineLrc = tracks.some((t) => t.lrc && !/^https?:\/\/|^\//i.test(t.lrc));
+        return { tracks, lrcType: hasInlineLrc ? 1 : 3 };
+      }
+
+      const metingTracks = await loadMetingWithFailover();
+      if (metingTracks.length > 0) {
+        return { tracks: metingTracks, lrcType: 3 };
+      }
+
+      if (sourceMode === "meting_with_fallback") {
+        const fallbackTracks = getCustomPlaylist();
+        const hasInlineLrc = fallbackTracks.some((t) => t.lrc && !/^https?:\/\/|^\//i.test(t.lrc));
+        return { tracks: fallbackTracks, lrcType: hasInlineLrc ? 1 : 3 };
+      }
+
+      return { tracks: [], lrcType: 3 };
+    };
 
     const createFixedAPlayerElement = () => {
-      if (document.querySelector("#aplayer-float")) {
-        return document.querySelector("#aplayer-float") as HTMLElement;
+      const existing = document.querySelector<HTMLElement>("#aplayer-float");
+      if (existing) {
+        return existing;
       }
-      const fixedAPlayerElement = document.createElement("div") as HTMLElement;
+      const fixedAPlayerElement = document.createElement("div");
       fixedAPlayerElement.id = "aplayer-float";
-      fixedAPlayerElement.classList.add("aplayer");
-      fixedAPlayerElement.classList.add("aplayer-float");
-
+      fixedAPlayerElement.classList.add("aplayer", "aplayer-float");
       document.body.appendChild(fixedAPlayerElement);
       return fixedAPlayerElement;
     };
+
+    resolvePlaylist()
+      .then(async ({ tracks, lrcType }) => {
+        if (!Array.isArray(tracks) || tracks.length === 0) {
+          return;
+        }
+        // @ts-ignore
+        const module = await import("aplayer");
+        await import("aplayer/dist/APlayer.min.css");
+        const APlayer = module.default;
+        const aplayerElement = createFixedAPlayerElement();
+        const fixedAplayerOptions = {
+          container: aplayerElement,
+          mini: true,
+          fixed: true,
+          autoplay: sakura.getThemeConfig("additional", "aplayer_autoplay", Boolean)?.valueOf() || false,
+          mutex: true,
+          lrcType,
+          preload: sakura.getThemeConfig("additional", "aplayer_preload", String)?.valueOf() || "auto",
+          theme: sakura.getThemeConfig("additional", "aplayer_theme", String)?.valueOf() || "#2980b9",
+          loop: "all",
+          order: sakura.getThemeConfig("additional", "aplayer_order", String)?.valueOf() || "list",
+          volume: sakura.getThemeConfig("additional", "aplayer_volume", Number)?.valueOf() || null,
+          listFolded: false,
+          listMaxHeight: "250px",
+          customAudioType: null,
+          storageName: "sakura",
+          audio: tracks,
+        };
+
+        const fixAplayer = new APlayer(fixedAplayerOptions);
+        const lrcButton = aplayerElement.querySelector(".aplayer-icon-lrc");
+        const miniSwitcher = aplayerElement.querySelector(".aplayer-miniswitcher");
+        const playlist = aplayerElement.querySelector(".aplayer-list");
+        let lyricsManuallyHidden = false;
+
+        const hideLyrics = () => {
+          fixAplayer.lrc.hide();
+          lrcButton?.classList.add("aplayer-icon-lrc-inactivity");
+        };
+        const showLyricsAutomatically = () => {
+          if (!lyricsEnabled || lyricsManuallyHidden) {
+            return;
+          }
+          fixAplayer.lrc.show();
+          lrcButton?.classList.remove("aplayer-icon-lrc-inactivity");
+        };
+
+        hideLyrics();
+        aplayerElement.querySelector(".aplayer-body")?.classList.add("ap-hover");
+        fixAplayer.on("play", showLyricsAutomatically);
+        fixAplayer.on("listshow", showLyricsAutomatically);
+        miniSwitcher?.addEventListener("click", () => {
+          if (fixAplayer.mode === "normal" && !playlist?.classList.contains("aplayer-list-hide")) {
+            showLyricsAutomatically();
+          }
+        });
+        lrcButton?.addEventListener("click", () => {
+          lyricsManuallyHidden = lrcButton.classList.contains("aplayer-icon-lrc-inactivity");
+        });
+      })
+      .catch((error) => {
+        console.error("APlayer initialization error: ", error);
+      });
   }
 
   @documentFunction()
