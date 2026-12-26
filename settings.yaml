@@ -1058,17 +1058,38 @@ spec:
           id: aplayer_float
           label: 吸底背景音乐
           value: false
-        - $formkit: text
-          if: "$get(aplayer_float).value == true"
-          name: aplayer_host
-          label: Meting API 地址
-          value: https://api.injahow.cn/meting/
-          help: 支持 Meting 类型格式的 API，主题不保证 API 可用度，如无法使用请自行搭建。 https://github.com/injahow/meting-api
         - $formkit: select
           if: "$get(aplayer_float).value == true"
+          name: aplayer_source_mode
+          id: aplayer_source_mode
+          key: aplayer_source_mode
+          label: 音乐来源模式
+          value: meting
+          help: 默认使用 Meting 接口；可配置主备多节点自动故障转移，或使用本地/直链自定义歌单作为独立源或降级兜底。
+          options:
+            - value: meting
+              label: 仅 Meting 第三方接口
+            - value: meting_with_fallback
+              label: 优先 Meting，失败自动降级至自定义歌单
+            - value: custom
+              label: 仅自定义歌单（直链 / 附件）
+        - $formkit: text
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
+          name: aplayer_host
+          label: 主 Meting API 地址
+          value: https://api.injahow.cn/meting/
+          help: 支持 Meting 类型格式的 API，主题不保证公共 API 可用度，建议自建或填写下方备用地址。 https://github.com/injahow/meting-api
+        - $formkit: textarea
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
+          name: aplayer_backup_hosts
+          label: 备用 Meting API 地址
+          placeholder: "每行填写一个备用地址，例如：\nhttps://meting.example.com/api"
+          help: 主接口超时（6 秒）或返回异常时，将按顺序自动切换至备用节点重试。
+        - $formkit: select
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
           name: aplayer_server
           label: 音乐服务商
-          help: 不同接口所支持的音乐服务商不同，如无法使用请自行更换
+          help: 不同接口所支持的音乐服务商不同，如酷狗/QQ 音乐无法解析，建议更换自建接口或改用自定义歌单模式
           value: netease
           options:
             - value: netease
@@ -1082,7 +1103,7 @@ spec:
             - value: baidu
               label: 百度音乐
         - $formkit: select
-          if: "$get(aplayer_float).value == true"
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
           name: aplayer_type
           label: 类别
           value: playlist
@@ -1098,10 +1119,39 @@ spec:
             - value: search
               label: 搜索
         - $formkit: text
-          if: "$get(aplayer_float).value == true"
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
           name: aplayer_id
           label: id
           value: 2345868969
+        - $formkit: array
+          if: "$get(aplayer_float).value == true && ($get(aplayer_source_mode).value == custom || $get(aplayer_source_mode).value == meting_with_fallback)"
+          name: aplayer_custom_playlist
+          label: 自定义歌单
+          value: []
+          itemLabels:
+            - type: text
+              label: $value.name
+            - type: text
+              label: $value.artist
+          children:
+            - $formkit: text
+              name: name
+              label: 曲目名称
+              validation: required
+            - $formkit: text
+              name: artist
+              label: 歌手
+            - $formkit: attachment
+              name: url
+              label: 音频文件 / 直链
+              validation: required
+            - $formkit: attachment
+              name: cover
+              label: 封面图
+            - $formkit: text
+              name: lrc
+              label: 歌词地址或纯文本
+              help: 可填写 .lrc 歌词文件 URL 或直接填写带时间轴的 LRC 文本
         - $formkit: select
           if: "$get(aplayer_float).value == true"
           name: aplayer_preload
