@@ -5,7 +5,7 @@
   position: relative;
   margin: 1.25rem 0 1.25rem;
   border-radius: 10px;
-  background-color: var(--background-color);
+  background-color: var(--surface-card);
   box-shadow: var(--post-list-thumb-box-shadow);
   opacity: 1;
   animation: main 0.6s;
