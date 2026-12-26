@@ -142,6 +142,7 @@
     },
     "moments": {
       "title": "日志",
+      "all": "全部",
       "loadmore": "加载更多...",
       "empty": "博主太懒了，这里还什么都没有呢！！！",
       "time": " {{ time, datetimeFormat }}"

@@ -18,10 +18,29 @@
   </th:block>
 
   <th:block th:fragment="content">
-    <div class="moments-container">
+    <div class="moments-container" th:with="momentTags = ${momentFinder.listAllTags()}, activeTag = ${param.tag != null and !param.tag.isEmpty() ? param.tag[0] : ''}">
+      <nav class="moments-tag-filter" th:if="${not #lists.isEmpty(momentTags)}" aria-label="moment tags">
+        <a
+          data-pjax
+          class="moments-tag-item"
+          th:classappend="${#strings.isEmpty(activeTag) ? 'active' : ''}"
+          th:href="@{/moments}"
+          data-i18n="page.moments.all"
+        >全部</a>
+        <a
+          data-pjax
+          class="moments-tag-item"
+          th:each="tag : ${momentTags}"
+          th:classappend="${activeTag == tag.name ? 'active' : ''}"
+          th:href="@{${tag.permalink}}"
+        >
+          <span th:text="|#${tag.name}|"></span>
+          <span class="moments-tag-count" th:text="${tag.momentCount}"></span>
+        </a>
+      </nav>
       <ul th:if="${moments.total gt 0}" class="moments-inner">
         <li class="moments-item journal" th:each="moment : ${moments.items}" th:data-name="${moment.metadata.name}">
-          <th:block th:insert="~{moment :: content(${moment})}" />
+          <th:block th:insert="~{moment :: moment-item(${moment})}" />
         </li>
       </ul>
       <th:block th:if="${moments.totalPages gt 1}">

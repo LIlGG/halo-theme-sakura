@@ -2,6 +2,39 @@
   margin: 20px 0;
   filter: brightness(var(--theme-brightness));
 
+  & .moments-tag-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+
+    & .moments-tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--color);
+      background: var(--notice-background-color);
+      border: 1px solid var(--link-application-border-color, #e6e6e6);
+      text-decoration: none;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+
+      &:hover,
+      &.active {
+        color: #fff;
+        background: var(--theme-color);
+        border-color: var(--theme-color);
+      }
+
+      & .moments-tag-count {
+        font-size: 0.75rem;
+        opacity: 0.78;
+      }
+    }
+  }
+
   & .moments-inner {
     padding: 0;
     margin: 0;
@@ -161,6 +194,22 @@
       & video {
         aspect-ratio: 1 / 1;
         object-fit: cover;
+        max-width: 100%;
+        border-radius: 8px;
+      }
+
+      & video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: auto;
+        margin: 0.5rem 0;
+      }
+
+      & .moment-audio {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0;
       }
 
       &.medium-1 {
@@ -227,6 +276,29 @@
         & a {
           width: 29.33%;
           margin: 2%;
+        }
+      }
+    }
+
+    & .moment-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+
+      & .moment-tag {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        color: inherit;
+        background: rgba(0, 0, 0, 0.06);
+        text-decoration: none;
+        transition: background-color 0.2s ease, color 0.2s ease;
+
+        &:hover {
+          background: var(--theme-color);
+          color: #fff;
         }
       }
     }

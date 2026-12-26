@@ -147,6 +147,7 @@
     },
     "moments": {
       "title": "Log",
+      "all": "All",
       "loadmore": "Load more...",
       "empty": "This guy is so lazy ╮(╯▽╰)╭ Noting here!!!",
       "time": " {{ time, datetimeFormat }}"
