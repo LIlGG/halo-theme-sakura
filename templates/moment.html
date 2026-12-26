@@ -9,7 +9,7 @@
 
   <th:block th:fragment="header">
     <th:block
-      th:replace="~{macro/page-header :: page-header(extension=${moments}, frontCover=${theme.config.patternimg.journals_patternimg}, headerTitle = ~{::headerTitle}, id='moments', isRandomImage=true)}"
+      th:replace="~{macro/page-header :: page-header(extension=${moment}, frontCover=${theme.config.patternimg.journals_patternimg}, headerTitle = ~{::headerTitle}, id='moments', isRandomImage=true)}"
     />
   </th:block>
 
@@ -17,7 +17,17 @@
     <h1 th:text="${title}"></h1>
   </th:block>
 
-  <th:block th:fragment="content(moment)">
+  <th:block th:fragment="content">
+    <div class="moments-container">
+      <ul class="moments-inner" th:if="${moment != null}">
+        <li class="moments-item journal" th:data-name="${moment.metadata.name}">
+          <th:block th:replace="~{::moment-item(${moment})}" />
+        </li>
+      </ul>
+    </div>
+  </th:block>
+
+  <th:block th:fragment="moment-item(moment)">
     <span class="moment-container">
       <img
         class="lazyload avatar"
@@ -57,10 +67,29 @@
             <video
               th:if="${momentItem.type.name == 'VIDEO'}"
               th:src="${momentItem.url}"
+              controls
+              playsinline
+              preload="metadata"
               width="400"
               height="400"
             ></video>
+            <audio
+              th:if="${momentItem.type.name == 'AUDIO'}"
+              class="moment-audio"
+              th:src="${momentItem.url}"
+              controls
+              preload="metadata"
+            ></audio>
           </th:block>
+        </div>
+        <div class="moment-tags" th:if="${not #lists.isEmpty(moment.spec.tags)}">
+          <a
+            data-pjax
+            class="moment-tag"
+            th:each="tag : ${moment.spec.tags}"
+            th:href="@{/moments(tag=${tag})}"
+            th:text="|#${tag}|"
+          ></a>
         </div>
         <div class="moment-footer">
           <div class="moment-time flex-child-center">

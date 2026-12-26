@@ -142,6 +142,7 @@
     },
     "moments": {
       "title": "日誌",
+      "all": "すべて",
       "loadmore": "もっと読み込む...",
       "empty": "ブロガーが怠け過ぎて、ここにはまだ何もないよ~",
       "time": " {{ time, datetimeFormat }}"

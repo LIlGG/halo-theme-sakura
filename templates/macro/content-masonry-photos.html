@@ -3,17 +3,23 @@
     <div class="masonry-tools">
       <th:block th:replace="~{module/photo/group :: group(${photoFinder.groupBy()})}" />
       <!--/* 工具栏 */-->
-      <nav id="grid-changer" class="grid-changer">
+      <nav id="grid-changer" class="grid-changer" th:with="currentCol = ${theme.config.photos.masonry_column ?: 3}, minCol = ${theme.config.photos.masonry_changer_min ?: 3}, maxCol = ${theme.config.photos.masonry_changer_max ?: 5}">
         <ul>
           <li>
-            <span class="active" th:data-col="|${theme.config.photos.masonry_changer_min}|">
+            <span
+              th:classappend="${#strings.toString(currentCol) == #strings.toString(minCol) ? 'active' : ''}"
+              th:data-col="|${minCol}|"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30">
                 <rect width="10" height="10" x="10" y="10"></rect>
               </svg>
             </span>
           </li>
           <li>
-            <span th:data-col="|${theme.config.photos.masonry_changer_max}|">
+            <span
+              th:classappend="${#strings.toString(currentCol) == #strings.toString(maxCol) ? 'active' : ''}"
+              th:data-col="|${maxCol}|"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30">
                 <rect width="7" height="7" x="7" y="7"></rect>
                 <rect width="7" height="7" x="15" y="7"></rect>
@@ -36,9 +42,11 @@
             <header class="gallery-icon">
               <img
                 class="lazyload"
-                th:src="${#strings.isEmpty(photo.spec.cover) ? #theme.assets('/images/load/load.gif') : photo.spec.cover}"
+                th:src="${#strings.isEmpty(photo.spec.cover) ? #theme.assets('/images/load/load.gif') : thumbnail.gen(photo.spec.cover, 's')}"
                 th:alt="${photo.spec.displayName}"
                 th:data-src="${photo.spec.url}"
+                th:data-srcset="${not #strings.isEmpty(photo.spec.url) ? thumbnail.gen(photo.spec.url, 's') + ' 400w, ' + thumbnail.gen(photo.spec.url, 'm') + ' 800w, ' + thumbnail.gen(photo.spec.url, 'l') + ' 1200w, ' + thumbnail.gen(photo.spec.url, 'xl') + ' 1600w' : ''}"
+                data-sizes="auto"
                 height="500"
                 width="500"
               />
