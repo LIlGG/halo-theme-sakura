@@ -150,7 +150,102 @@
     }
   }
 
+  & .mobile-language-slot {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 0 14px 12px;
+    box-sizing: border-box;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  & .mobile-language-card {
+    border-radius: 11px;
+    border: 1px solid var(--language-card-border);
+    background: var(--mobile-search-background-color);
+    overflow: hidden;
+  }
+
+  & .mobile-language-banner {
+    position: relative;
+    height: 2.875rem;
+    display: flex;
+    align-items: flex-end;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--language-divider);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-color) 6%, var(--language-banner-tint)) 0%,
+      var(--language-card-bg) 100%
+    );
+    overflow: hidden;
+  }
+
+  & .mobile-language-current {
+    position: relative;
+    z-index: 2;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--mobile-menu-text-color);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .mobile-language-grid {
+    list-style: none;
+    margin: 0;
+    padding: 7px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+
+    & li {
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+  }
+
+  & .mobile-language-link {
+    display: block;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    padding: 5px 6px;
+    border-radius: 7px;
+    color: var(--mobile-menu-text-color);
+    background: var(--language-card-bg);
+    border: 1px solid transparent;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+
+    &:hover {
+      color: var(--theme-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--theme-color);
+      outline-offset: -2px;
+    }
+
+    &.is-active,
+    &[aria-current="page"] {
+      border-color: color-mix(in srgb, var(--theme-color) 55%, transparent);
+      background: color-mix(in srgb, var(--theme-color) 10%, var(--language-card-bg));
+      color: var(--theme-color);
+      font-weight: 600;
+    }
+  }
+
   & .footer {
+    flex-shrink: 0;
     height: 3.125rem;
     background: var(--background-color);
     width: 100%;

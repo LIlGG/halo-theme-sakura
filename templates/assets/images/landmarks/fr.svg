@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 96" preserveAspectRatio="xMaxYMax slice">
+  <g fill="none" stroke="#626b7a" stroke-opacity="0.76" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M196 10 L193 48 Q190 70 175 89" />
+    <path d="M196 10 L199 48 Q202 70 217 89" />
+    <path d="M185 89 Q196 71 207 89" />
+    <line x1="186" y1="54" x2="206" y2="54" stroke-width="2.4" />
+    <line x1="181" y1="70" x2="211" y2="70" stroke-width="2.4" />
+    <path d="M192 34 L200 42 M200 34 L192 42 M189 54 L203 68 M203 54 L189 68" stroke-width="1" />
+  </g>
+  <g fill="#7d8696" fill-opacity="0.52">
+    <path d="M134 58 H164 V89 H155 V74 Q149 67 143 74 V89 H134 Z" />
+    <rect x="132" y="54" width="34" height="4" rx="1" />
+  </g>
+  <circle cx="228" cy="79" r="9" fill="#89a384" fill-opacity="0.45" />
+  <circle cx="238" cy="81" r="7" fill="#d99a6c" fill-opacity="0.42" />
+  <path d="M112 89 L258 89" stroke="#7c8798" stroke-opacity="0.3" stroke-width="1.2" />
+</svg>

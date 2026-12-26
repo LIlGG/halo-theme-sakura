@@ -219,6 +219,9 @@
   "theme": {
     "change_button_text": "切换主题 | SCHEME TOOL"
   },
+  "language": {
+    "switch": "切换语言"
+  },
   "common": {
     "days": "{{ count }} 天",
     "hours": "{{ count }} 小时",

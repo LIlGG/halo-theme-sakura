@@ -35,7 +35,11 @@
             <p data-i18n="notfound.search"></p>
             <p data-i18="notfound.search_2">Don't worry, search in site?</p>
             <div class="search-box" style="display: block; width: 284px; margin: auto">
-              <form method="get" action="/search" role="search">
+              <form
+                method="get"
+                th:action="${multilingualFinder != null ? multilingualFinder.localizeUrl('/search') : '/search'}"
+                role="search"
+              >
                 <span class="iconify icon-search" data-icon="solar:magnifer-outline"> </span>
                 <input
                   class="i18n"

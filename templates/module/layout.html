@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html
   xmlns:th="https://www.thymeleaf.org"
-  lang="zh-CN"
+  th:lang="${#locale != null ? #locale.toLanguageTag() : 'zh-CN'}"
   th:fragment="layout(_title, _header, _content)"
   th:replace="~{layout :: html(head = ~{::theme-head}, content = ~{::theme-content})}"
 >

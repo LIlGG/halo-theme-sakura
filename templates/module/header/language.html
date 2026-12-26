@@ -1,0 +1,126 @@
+<th:block th:fragment="language">
+  <div class="header-language-slot pjax">
+    <th:block
+      th:if="${multilingualFinder != null and multilingualFinder.enabled() and !multilingualFinder.builtInSwitcherEnabled()}"
+      th:with="langs=${multilingualFinder.languages()}, currentLang=${multilingualFinder.current()}"
+    >
+      <details
+        class="header-language-switcher"
+        th:if="${currentLang != null and not #lists.isEmpty(langs)}"
+        data-language-switcher
+        th:attr="data-current-locale=${currentLang.locale},data-current-name=${currentLang.name},data-landmark-base=${#theme.assets('/images/landmarks')}"
+      >
+        <summary
+          class="header-language-trigger"
+          aria-label="切换语言"
+          data-i18n="[aria-label]language.switch"
+          th:title="${currentLang.name}"
+        >
+          <span class="iconify header-language-icon" data-icon="lucide:globe" aria-hidden="true"></span>
+          <span
+            class="header-language-badge"
+            aria-hidden="true"
+            th:with="normalized=${#strings.replace(#strings.toLowerCase(currentLang.locale ?: ''), '_', '-')}"
+          >
+            <th:block th:switch="${normalized}">
+              <th:block th:case="'zh'">中</th:block>
+              <th:block th:case="'zh-cn'">中</th:block>
+              <th:block th:case="'zh-sg'">中</th:block>
+              <th:block th:case="'zh-hans'">中</th:block>
+              <th:block th:case="'zh-hans-cn'">中</th:block>
+              <th:block th:case="'zh-hans-sg'">中</th:block>
+              <th:block th:case="'zh-tw'">繁</th:block>
+              <th:block th:case="'zh-hk'">繁</th:block>
+              <th:block th:case="'zh-mo'">繁</th:block>
+              <th:block th:case="'zh-hant'">繁</th:block>
+              <th:block th:case="'zh-hant-tw'">繁</th:block>
+              <th:block th:case="'zh-hant-hk'">繁</th:block>
+              <th:block th:case="'zh-hant-mo'">繁</th:block>
+              <th:block th:case="'ja'">日</th:block>
+              <th:block th:case="'ja-jp'">日</th:block>
+              <th:block th:case="'ko'">한</th:block>
+              <th:block th:case="'ko-kr'">한</th:block>
+              <th:block
+                th:case="*"
+                th:text="${#strings.toUpperCase(#strings.substringBefore(normalized + '-', '-'))}"
+              ></th:block>
+            </th:block>
+          </span>
+        </summary>
+
+        <div
+          class="header-language-panel"
+          th:classappend="${#lists.size(langs) >= 5 ? 'is-grid' : ''}"
+          data-language-panel
+        >
+          <div class="header-language-banner">
+            <div class="header-language-landmark" data-language-landmark aria-hidden="true"></div>
+            <div class="header-language-caption">
+              <span class="header-language-caption-name" data-language-caption-name th:text="${currentLang.name}"></span>
+              <span
+                class="header-language-caption-locale"
+                data-language-caption-locale
+                th:text="${currentLang.locale}"
+              ></span>
+            </div>
+          </div>
+
+          <ul class="header-language-list" role="list">
+            <li class="header-language-item" th:each="lang : ${langs}">
+              <a
+                class="header-language-link"
+                th:href="${lang.url}"
+                th:hreflang="${lang.locale}"
+                th:lang="${lang.locale}"
+                th:dir="${lang.dir}"
+                th:aria-current="${lang.current ? 'page' : null}"
+                th:classappend="${lang.current} ? 'is-active'"
+                th:attr="data-language-option=${lang.locale},data-language-name=${lang.name}"
+              >
+                <span class="header-language-link-name" th:text="${lang.name}"></span>
+                <span class="iconify header-language-check" data-icon="lucide:check" aria-hidden="true"></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </details>
+    </th:block>
+  </div>
+</th:block>
+
+<th:block th:fragment="mobile-language">
+  <div class="mobile-language-slot pjax">
+    <th:block
+      th:if="${multilingualFinder != null and multilingualFinder.enabled() and !multilingualFinder.builtInSwitcherEnabled()}"
+      th:with="langs=${multilingualFinder.languages()}, currentLang=${multilingualFinder.current()}"
+    >
+      <nav
+        class="mobile-language-card"
+        th:if="${currentLang != null and not #lists.isEmpty(langs)}"
+        aria-label="切换语言"
+        data-i18n="[aria-label]language.switch"
+        data-mobile-language-card
+        th:attr="data-current-locale=${currentLang.locale},data-landmark-base=${#theme.assets('/images/landmarks')}"
+      >
+        <div class="mobile-language-banner">
+          <div class="header-language-landmark" data-language-landmark aria-hidden="true"></div>
+          <span class="mobile-language-current" th:text="${currentLang.name}"></span>
+        </div>
+        <ul class="mobile-language-grid" role="list">
+          <li th:each="lang : ${langs}">
+            <a
+              class="mobile-language-link"
+              th:href="${lang.url}"
+              th:hreflang="${lang.locale}"
+              th:lang="${lang.locale}"
+              th:dir="${lang.dir}"
+              th:aria-current="${lang.current ? 'page' : null}"
+              th:classappend="${lang.current} ? 'is-active'"
+              th:text="${lang.name}"
+            ></a>
+          </li>
+        </ul>
+      </nav>
+    </th:block>
+  </div>
+</th:block>
