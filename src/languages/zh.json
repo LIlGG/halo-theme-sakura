@@ -23,6 +23,8 @@
     "prev": "Previous Post",
     "next": "Next Post",
     "visits": "{{ visit }} 次阅读",
+    "like": "赞一下",
+    "liked": "已赞",
     "reward": "赏",
     "license": "知识共享署名-非商业性使用-相同方式共享 4.0 国际 (CC BY-NC-SA 4.0)",
     "copyright_template_html": {
@@ -205,6 +207,11 @@
     "stackoverflow": "Stack Overflow"
   },
   "share": {
+    "copy_link": "复制链接",
+    "copied": "已复制链接",
+    "more": "更多分享",
+    "wechat_btn": "微信",
+    "x": "分享至 X",
     "weibo": "分享至微博",
     "qq": "分享至 QQ",
     "wechat": {

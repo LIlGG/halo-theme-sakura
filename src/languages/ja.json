@@ -23,6 +23,8 @@
     "prev": "Previous Post",
     "next": "Next Post",
     "visits": "{{ visit }} 回読む",
+    "like": "いいね",
+    "liked": "いいね済み",
     "reward": "賞",
     "license": "表示 - 非営利 - 継承 4.0 国際 (CC BY-NC-SA 4.0)",
     "copyright_template_html": {
@@ -205,6 +207,11 @@
     "stackoverflow": "Stack Overflow"
   },
   "share": {
+    "copy_link": "リンクをコピー",
+    "copied": "コピーしました",
+    "more": "その他で共有",
+    "wechat_btn": "WeChat",
+    "x": "X で共有する",
     "weibo": "Weibo に共有する",
     "qq": "QQ に共有する",
     "wechat": {

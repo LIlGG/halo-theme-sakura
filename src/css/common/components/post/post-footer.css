@@ -81,7 +81,7 @@
 
   & .post-footer-meta {
     padding-top: 1.25rem;
-    padding-bottom: 1.875rem;
+    padding-bottom: 1.5rem;
     border-bottom: 1px dashed #ddd;
     border-top: 1px dashed #ddd;
     margin-top: 1.875rem;
@@ -90,10 +90,6 @@
   @mixin screens-md {
     & p {
       font-size: 0.875rem;
-    }
-
-    & .post-footer-meta {
-      display: none;
     }
   }
 }

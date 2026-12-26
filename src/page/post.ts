@@ -1,4 +1,5 @@
 import { documentFunction, sakura, type ThemeConfig } from "../main";
+import { HaloApi } from "../utils/haloApi";
 import { I18nFormat } from "../utils/i18nFormat";
 import { Util } from "../utils/util";
 
@@ -116,6 +117,156 @@ export default class Post {
         event.clipboardData.setData("text/html", htmlStr);
         event.clipboardData.setData("text/plain", textStr);
       }
+    });
+  }
+
+  /**
+   * 注册文章点赞功能（复用 Halo trackers/upvote 接口）
+   */
+  @documentFunction()
+  public registerPostUpvote() {
+    const likeButton = document.querySelector<HTMLButtonElement>(".post-like-btn");
+    if (!likeButton || likeButton.dataset.likeBound === "true") {
+      return;
+    }
+    likeButton.dataset.likeBound = "true";
+
+    const postName = likeButton.dataset.postName || "";
+    if (!postName) {
+      return;
+    }
+
+    const storageKey = "sakuraPostLikedIds";
+    const readLikedIds = (): string[] => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const markLiked = () => {
+      likeButton.classList.add("is-liked");
+      likeButton.setAttribute("aria-pressed", "true");
+      const label = likeButton.querySelector(".post-like-label");
+      if (label) {
+        label.textContent = sakura.translate("post.liked", "已赞");
+      }
+    };
+
+    if (readLikedIds().includes(postName)) {
+      markLiked();
+      return;
+    }
+
+    let pending = false;
+    likeButton.addEventListener("click", async () => {
+      if (pending || likeButton.classList.contains("is-liked")) {
+        return;
+      }
+      pending = true;
+      try {
+        const response = await HaloApi.like("content.halo.run", "posts", postName);
+        if (!response) {
+          return;
+        }
+        const nextCount = Number(likeButton.dataset.upvote || "0") + 1;
+        likeButton.dataset.upvote = String(nextCount);
+        const countEl = likeButton.querySelector(".post-like-count");
+        if (countEl) {
+          countEl.textContent = String(nextCount);
+        }
+        const ids = readLikedIds();
+        if (!ids.includes(postName)) {
+          ids.push(postName);
+          localStorage.setItem(storageKey, JSON.stringify(ids));
+        }
+        markLiked();
+      } finally {
+        pending = false;
+      }
+    });
+  }
+
+  /**
+   * 注册文章分享栏交互（复制链接、微信二维码点击展开、更多分享弹层）
+   */
+  @documentFunction()
+  public registerPostShareActions() {
+    const shareBar = document.querySelector<HTMLElement>(".post-share");
+    if (!shareBar || shareBar.dataset.shareBound === "true") {
+      return;
+    }
+    shareBar.dataset.shareBound = "true";
+
+    const copyBtn = shareBar.querySelector<HTMLButtonElement>(".share-copy-link");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const url = copyBtn.dataset.url || window.location.href;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(url);
+          } else {
+            const textarea = document.createElement("textarea");
+            textarea.value = url;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+          }
+          const textEl = copyBtn.querySelector(".share-copy-text");
+          const copiedLabel = sakura.translate("share.copied", "已复制");
+          const defaultLabel = sakura.translate("share.copy_link", "复制链接");
+          copyBtn.classList.add("is-copied");
+          if (textEl) {
+            textEl.textContent = copiedLabel;
+          }
+          if (sakura.$toast) {
+            sakura.$toast.create(copiedLabel, 1800);
+          }
+          window.setTimeout(() => {
+            copyBtn.classList.remove("is-copied");
+            if (textEl) {
+              textEl.textContent = defaultLabel;
+            }
+          }, 1800);
+        } catch (error) {
+          console.error(error);
+        }
+      });
+    }
+
+    const bindToggle = (wrapperSelector: string, triggerSelector: string) => {
+      const wrapper = shareBar.querySelector<HTMLElement>(wrapperSelector);
+      const trigger = wrapper?.querySelector<HTMLButtonElement>(triggerSelector);
+      if (!wrapper || !trigger) {
+        return;
+      }
+      trigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const willOpen = !wrapper.classList.contains("is-open");
+        shareBar.querySelectorAll(".is-open").forEach((el) => {
+          el.classList.remove("is-open");
+        });
+        wrapper.classList.toggle("is-open", willOpen);
+        trigger.setAttribute("aria-expanded", String(willOpen));
+      });
+    };
+
+    bindToggle(".s-wechat", ".share-wechat-toggle");
+    bindToggle(".share-more-wrapper", ".share-more-toggle");
+
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && shareBar.contains(event.target)) {
+        return;
+      }
+      shareBar.querySelectorAll(".is-open").forEach((el) => {
+        el.classList.remove("is-open");
+        el.querySelector("button")?.setAttribute("aria-expanded", "false");
+      });
     });
   }
 

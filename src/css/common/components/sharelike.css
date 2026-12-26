@@ -1,139 +1,217 @@
-.post-share {
-  float: right;
-  list-style: none;
-  margin-right: 1.25rem;
+.post-interact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  clear: both;
+}
+
+.post-like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.44rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--link-application-border-color, rgba(0, 0, 0, 0.12));
+  background: var(--widget-background-color);
+  color: var(--color);
+  font-size: 0.86rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 
   &:hover {
-    & .show-share,
-    & .share-hidden {
-      opacity: 1;
-      display: inline-block;
-    }
-  }
-
-  & img {
-    &:hover {
-      opacity: 0.8;
-    }
-  }
-
-  & ul {
-    list-style: none;
-    opacity: 0;
-    display: none;
-    margin: 0;
-    vertical-align: middle;
-    position: relative;
-    transition: opacity 0.4s ease-out;
-
-    & li {
-      & i {
-        font-size: 1.25rem;
-      }
-
-      & a {
-        &:hover {
-          color: var(--theme-color);
-        }
-      }
-    }
-  }
-
-  & li {
-    float: left;
-    margin-right: 1.875rem;
-
-    & img {
-      width: 1.125rem;
-      height: 1.125rem;
-      display: block;
-    }
-  }
-
-  & .social-share {
-    opacity: 0;
-    display: none;
-  }
-
-  & .show-share {
-    cursor: pointer;
-    opacity: 0.6;
-    transition: opacity 0.1s ease-out;
+    border-color: var(--theme-color);
     color: var(--theme-color);
   }
 
-  @mixin screens-md {
-    display: none;
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &.is-liked {
+    border-color: var(--theme-color);
+    color: var(--theme-color);
+    background: color-mix(in srgb, var(--theme-color) 12%, transparent);
+
+    & .post-like-icon {
+      animation: sakuraLikePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  & .post-like-count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
   }
 }
 
 .post-share {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  position: relative;
+
+  & .share-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.32rem;
+    height: 2.15rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--link-application-border-color, rgba(0, 0, 0, 0.12));
+    background: var(--widget-background-color);
+    color: var(--color);
+    font-size: 0.82rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+
+    &:hover,
+    &.is-copied {
+      border-color: var(--theme-color);
+      color: var(--theme-color);
+    }
+
+    & img {
+      width: 1rem;
+      height: 1rem;
+      display: block;
+    }
+  }
+
   & .s-wechat {
     position: relative;
 
-    &:hover {
-      & .wechat-qrcode {
-        display: block;
-      }
+    &:hover .wechat-qrcode,
+    &.is-open .wechat-qrcode {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
     }
 
     & .wechat-qrcode {
-      display: none;
-      border-radius: 5px;
-      border: 1px solid #eee;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      border-radius: 10px;
+      border: 1px solid var(--language-card-border, rgba(0, 0, 0, 0.1));
       position: absolute;
-      top: -215px;
-      left: -95px;
-      width: 200px;
-      height: 192px;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      width: 204px;
+      padding: 0.7rem 0.65rem 0.6rem;
       color: var(--color);
       font-size: 12px;
       text-align: center;
-      background-color: var(--background-color);
-      box-shadow: 0 2px 10px #b0b0b0;
-      transition: all 200ms;
-
-      &::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        margin-left: -6px;
-        bottom: -13px;
-        width: 0;
-        height: 0;
-        border-width: 8px 6px 6px 6px;
-        border-style: solid;
-        border-color: #fff transparent transparent transparent;
-      }
+      background-color: var(--language-card-bg, var(--widget-background-color));
+      box-shadow: var(--language-card-shadow, 0 12px 30px -10px rgba(0, 0, 0, 0.25));
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+      z-index: 25;
 
       & h4 {
-        font-weight: normal;
-        height: 26px;
-        line-height: 26px;
+        font-weight: 600;
         font-size: 12px;
-        background-color: #fff;
-        margin: 0;
+        margin: 0 0 0.45rem;
         padding: 0;
-        color: #7d7d7d;
-      }
-
-      & img {
-        width: auto;
-        height: auto;
+        color: var(--body-color);
       }
 
       & .qrcode {
-        margin: 1px auto;
+        display: block;
+        margin: 0 auto 0.4rem;
+        padding: 4px;
+        border-radius: 6px;
+        background: #fff;
       }
 
-      & .help {
-        & p {
-          font-weight: normal;
-          line-height: 16px;
-          padding: 0;
-          margin: 0;
+      & .help p {
+        font-weight: normal;
+        line-height: 1.45;
+        padding: 0;
+        margin: 0;
+        color: var(--language-muted, var(--color));
+      }
+    }
+  }
+
+  & .share-more-wrapper {
+    position: relative;
+
+    &:hover .social-share-popover,
+    &.is-open .social-share-popover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    & .social-share-popover {
+      list-style: none;
+      margin: 0;
+      padding: 0.45rem 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      border-radius: 999px;
+      background: var(--language-card-bg, var(--widget-background-color));
+      border: 1px solid var(--language-card-border, rgba(0, 0, 0, 0.1));
+      box-shadow: var(--language-card-shadow, 0 12px 30px -10px rgba(0, 0, 0, 0.25));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+      z-index: 25;
+
+      & li {
+        margin: 0;
+        padding: 0;
+        display: flex;
+      }
+
+      & a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.9rem;
+        height: 1.9rem;
+        border-radius: 50%;
+        transition: background-color 0.18s ease, transform 0.18s ease;
+
+        &:hover {
+          background: var(--language-row-hover, rgba(128, 128, 128, 0.12));
+          transform: translateY(-1px);
+        }
+
+        & img {
+          width: 1.15rem;
+          height: 1.15rem;
+          display: block;
         }
       }
     }
+  }
+}
+
+@keyframes sakuraLikePop {
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1);
   }
 }
