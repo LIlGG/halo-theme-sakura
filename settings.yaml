@@ -1247,8 +1247,24 @@ spec:
           name: notice_title
           label: 公告内容
           height: 300px
-          placeholder: 公告内容，文字超出142个字节将会被滚动显示（移动端无效），一个汉字 = 3字节，一个字母 = 1字节。
+          placeholder: 支持 HTML，可在开启公告滚动后以横向跑马灯形式展示。
           language: html
+        - $formkit: switch
+          if: "$get(head_notice).value == true"
+          name: notice_scroll
+          id: notice_scroll
+          label: 开启横向滚动公告
+          value: true
+          help: 内容较长或超出显示区域时以横向跑马灯滚动展示，鼠标悬停暂停；访客开启减少动态效果时保持静态显示。
+        - $formkit: number
+          if: "$get(head_notice).value == true && $get(notice_scroll).value == true"
+          name: notice_scroll_speed
+          label: 滚动周期（秒）
+          value: 18
+          min: 6
+          max: 60
+          step: 1
+          help: 单次横向滚动耗时，数值越小滚动越快。
         - $formkit: switch
           name: keep_record_mode
           label: 备案模式
