@@ -84,8 +84,11 @@
     "categories": {
       "title": "文章分类",
       "item_title": "分类：{{ title }}",
-      "radar_title": "$t(page.categories.title) 雷达图",
-      "radar_series_title": "$t(page.categories.title) 数量"
+      "radar_title": "$t(page.categories.title)分布",
+      "radar_series_title": "$t(page.categories.title) 数量",
+      "view_radar": "雷达图",
+      "view_bars": "分布条",
+      "posts_unit": "篇"
     },
     "photos": {
       "title": "图库",

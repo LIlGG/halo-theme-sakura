@@ -10,7 +10,7 @@
 
   <th:block th:fragment="header">
     <div class="category-header">
-      <th:block th:replace="~{macro/page-header :: page-header(extension = ${category}, frontCover = ${category.spec.cover}, headerTitle = ~{::headerTitle})}" />
+      <th:block th:replace="~{macro/page-header :: page-header(extension = ${category}, frontCover = ${not #strings.isEmpty(category.spec.cover) ? category.spec.cover : theme.config.patternimg.category_patternimg}, headerTitle = ~{::headerTitle})}" />
     </div>
   </th:block>
 
