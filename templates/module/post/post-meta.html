@@ -2,7 +2,7 @@
   <div class="meta-container">
     <div class="post-meta-item">
       <span class="post-meta-item-avatar" itemprop="about" itemscope itemtype="http://schema.org/Thing">
-        <a th:href="${site.url}" itemprop="url" rel="index" aria-label="website URL">
+        <a data-pjax th:href="${post.owner.permalink ?: site.url}" itemprop="url" rel="author" aria-label="author profile">
           <img
             th:src="${post.owner.avatar ?: #theme.assets('/images/default/avatar.webp')}"
             alt="author avatar"
@@ -14,11 +14,12 @@
 
       <span class="post-authore-item-name" data-pjax itemprop="about" itemscope itemtype="http://schema.org/Thing">
         <a
-          th:href="${site.url}"
+          data-pjax
+          th:href="${post.owner.permalink ?: site.url}"
           th:text="${post.owner.displayName}"
           itemprop="url"
-          rel="index"
-          aria-label="website URL"
+          rel="author"
+          aria-label="author profile"
         ></a>
       </span>
     </div>
