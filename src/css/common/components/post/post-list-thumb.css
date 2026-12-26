@@ -8,8 +8,9 @@
   background-color: var(--background-color);
   box-shadow: var(--post-list-thumb-box-shadow);
   opacity: 1;
-  animation: main 0.6s;
-  transition: box-shadow 0.3s ease;
+  transition:
+    box-shadow var(--motion-duration-base) var(--motion-ease-out),
+    transform var(--motion-duration-base) var(--motion-ease-out);
 
   &:hover {
     & img {
@@ -35,7 +36,7 @@
         height: 100%;
         object-fit: cover;
         pointer-events: none;
-        transition: all 0.6s;
+        transition: transform var(--motion-duration-slow) var(--motion-ease-out);
       }
     }
   }

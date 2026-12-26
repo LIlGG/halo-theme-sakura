@@ -2,7 +2,6 @@
   width: 100%;
   height: auto;
   margin-top: 55px;
-  animation: main 0.6s;
 
   & .fes-title {
     color: var(--color);
@@ -29,14 +28,14 @@
         box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
         overflow: hidden;
         border-radius: 10px;
-        transition: all 0.35s ease-in-out;
+        transition: box-shadow var(--motion-duration-base) var(--motion-ease-out);
 
         & img {
           height: 100%;
           width: 100%;
           display: block;
           object-fit: cover;
-          transition: all 0.35s ease-in-out;
+          transition: transform var(--motion-duration-slow) var(--motion-ease-out);
           transform: scale(1);
         }
 
@@ -51,7 +50,9 @@
           background: rgba(0, 0, 0, 0.6);
           visibility: hidden;
           opacity: 0;
-          transition: all 0.35s ease-in-out;
+          transition:
+            opacity var(--motion-duration-base) var(--motion-ease-out),
+            visibility var(--motion-duration-base) var(--motion-ease-out);
 
           & h3 {
             text-transform: uppercase;
@@ -61,7 +62,7 @@
             background: #000000;
             margin: 30px 0 0;
             text-align: center;
-            transition: all 0.35s ease-in-out;
+            transition: transform var(--motion-duration-base) var(--motion-ease-out);
             transform: translateX(-100%);
           }
 
@@ -72,7 +73,7 @@
             color: #b0b0b0;
             padding: 20px;
             text-align: center;
-            transition: all 0.35s 0.1s linear;
+            transition: transform var(--motion-duration-base) 60ms var(--motion-ease-out);
             transform: translateX(100%);
           }
         }
