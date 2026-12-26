@@ -1,13 +1,13 @@
 .lower-container {
-  position: absolute;
+  position: relative;
+  max-width: 100%;
   text-align: center;
-  pointer-events: none;
 
   & .lower {
     font-size: 1rem;
     position: relative;
-    pointer-events: auto;
-    animation: fadeInRight 1s;
+    max-width: 100%;
+    animation: submenuFadeIn 0.25s ease;
   }
 
   @mixin screens-md {
@@ -15,18 +15,12 @@
       display: none;
     }
   }
-
-  @mixin screens-xl {
-    & .lower {
-      left: 15px;
-    }
-  }
 }
 
 .navbar {
   position: relative;
-  float: right;
-  animation: fadeInRight 0.2s;
+  max-width: 100%;
+  animation: submenuFadeIn 0.2s ease;
 
   & ul,
   & li {
@@ -38,16 +32,35 @@
     margin: 0;
     padding: 0;
     display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow: visible;
+
+    &.is-overflowing {
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
 
     & .menu-item {
       display: flex;
       justify-content: center;
       position: relative;
+      flex-shrink: 0;
 
-      &:hover {
+      html:not(.sakura-menu-enhanced) &:hover {
         & > .sub-menu {
-          display: inline-block !important;
+          display: block;
           transition: all 0.4s;
+        }
+      }
+
+      &.is-submenu-open {
+        & > a {
+          color: var(--theme-color);
         }
       }
     }
@@ -61,45 +74,104 @@
       top: 50%;
       transform: translateY(-50%);
       background: var(--background-color);
-      z-index: 10;
-      padding: 0.625rem;
-      width: auto;
+      z-index: 30;
+      padding: 0.5rem 0.625rem;
+      min-width: 7.5rem;
+      max-width: min(18rem, calc(100vw - 24px));
+      width: max-content;
       text-align: center;
-      border-radius: 5px;
-      box-shadow: 0 1px 40px -8px rgba(0, 0, 0, 0.5);
-      animation: menuFadeInRight 0.3s 0.1s ease both;
+      border-radius: 6px;
+      box-shadow: 0 6px 32px -8px rgba(0, 0, 0, 0.35);
+      box-sizing: border-box;
+      animation: menuFadeInRight 0.2s ease both;
+
+      &.is-open {
+        display: block;
+        position: fixed;
+        transform: none;
+        animation: submenuFadeIn 0.18s ease both;
+      }
+
+      &.is-scrollable {
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+
+        &::before {
+          display: none;
+        }
+
+        &::-webkit-scrollbar {
+          width: 5px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background: rgba(150, 150, 150, 0.45);
+          border-radius: 999px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background: transparent;
+        }
+      }
 
       &::before {
         content: "";
         position: absolute;
-        top: 50%;
-        left: -20px;
-        transform: translateY(-50%);
-        border-width: 10px;
+        top: 14px;
+        left: -16px;
+        border-width: 8px;
         border-style: solid;
         border-color: transparent var(--background-color) transparent transparent;
+      }
+
+      &.is-flipped::before {
+        left: auto;
+        right: -16px;
+        border-color: transparent transparent transparent var(--background-color);
+      }
+
+      & .menu-item {
+        justify-content: stretch;
+
+        & > a {
+          width: 100%;
+          padding: 0.5rem 0.75rem;
+          border-radius: 4px;
+          box-sizing: border-box;
+          overflow: hidden;
+          text-overflow: ellipsis;
+
+          &:hover {
+            background: var(--language-row-hover, rgba(128, 128, 128, 0.1));
+          }
+        }
       }
     }
 
     /* 直接子菜单 */
     & > .menu-item {
-      padding: 0 0.875rem;
+      padding: 0 clamp(0.45rem, 0.9vw, 0.875rem);
       position: relative;
-      transition: all 1s ease;
+      transition: all 0.3s ease;
 
       & > .sub-menu {
         top: 100%;
         left: auto;
         transform: none;
-        animation: fadeInUp 0.3s 0.1s ease both;
+        animation: fadeInUp 0.2s ease both;
+
+        &.is-open {
+          animation: submenuFadeIn 0.18s ease both;
+        }
 
         &::before {
-          top: -20px;
+          top: -16px;
           left: 50%;
-          margin-left: -10px;
+          margin-left: -8px;
           transform: none;
-          border-color: transparent transparent;
-          border-bottom-color: var(--background-color);
+          border-color: transparent transparent var(--background-color) transparent;
         }
       }
 
@@ -156,6 +228,16 @@
     & .navbar.hide {
       display: none;
     }
+  }
+}
+
+@keyframes submenuFadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
   }
 }
 
