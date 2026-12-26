@@ -23,6 +23,8 @@
     "prev": "Previous Post",
     "next": "Next Post",
     "visits": "{{ visit }} Views",
+    "like": "Like",
+    "liked": "Liked",
     "reward": "$",
     "license": "Attribution-NonCommercial-ShareAlike 4.0 International",
     "copyright_template_html": {
@@ -212,6 +214,11 @@
     "stackoverflow": "Stack Overflow"
   },
   "share": {
+    "copy_link": "Copy link",
+    "copied": "Link copied",
+    "more": "More share options",
+    "wechat_btn": "WeChat",
+    "x": "Share to X",
     "weibo": "Share to Sina Weibo",
     "qq": "Share to QQ",
     "wechat": {
