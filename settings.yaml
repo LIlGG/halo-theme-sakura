@@ -871,7 +871,7 @@ spec:
           name: rimage_cover_sheet_open
           id: rimage_cover_sheet_open
           key: rimage_cover_sheet_open
-          label: 页面使用随机封面图图
+          label: 页面使用随机封面图
           value: false
           help: 页面是否使用随机图的设置随机获取图片
         - $formkit: select

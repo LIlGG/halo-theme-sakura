@@ -254,6 +254,7 @@
     },
     "search_result": {
       "title": "Search results: {{ keyword }}"
-    }
+    },
+    "search-empty": "No results matched your keyword. Try another search term."
   }
 }

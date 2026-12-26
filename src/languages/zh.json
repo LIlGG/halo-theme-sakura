@@ -239,6 +239,7 @@
     },
     "search_result": {
       "title": "搜索结果: {{ keyword }}"
-    }
+    },
+    "search-empty": "没有找到与该关键词相关的内容，换个词试试吧。"
   }
 }

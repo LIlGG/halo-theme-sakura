@@ -118,13 +118,25 @@ export class Events {
       }
     };
 
-    // 滚动事件监听
-    window.addEventListener("scroll", () => {
+    // 滚动事件监听（使用 rAF 合并每帧更新，减少重复布局计算）
+    let scrollFrame = 0;
+    const handleScroll = () => {
+      scrollFrame = 0;
       toggleBackToTopVisibility(document.documentElement.scrollTop > offset);
       updateBackToTopPosition();
       updateChangeSkinPosition();
       toggleMobileVisibility();
-    });
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollFrame) {
+          return;
+        }
+        scrollFrame = window.requestAnimationFrame(handleScroll);
+      },
+      { passive: true }
+    );
   }
 
   /**
@@ -268,9 +280,35 @@ export class Events {
   @documentFunction(false)
   public registerHeaderEvent() {
     const topmostCoordinate = 0;
-    let currentTopCoordinate = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop;
-    window.addEventListener("scroll", () => {
-      const scrollTopCoordinate = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop;
+    let currentTopCoordinate = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop;
+    let nprogressInstance: any = null;
+    let nprogressPromise: Promise<any> | null = null;
+    let scrollFrame = 0;
+
+    const getNProgress = () => {
+      if (nprogressInstance) {
+        return Promise.resolve(nprogressInstance);
+      }
+      if (!nprogressPromise) {
+        // @ts-ignore
+        nprogressPromise = import("nprogress").then((module) => {
+          nprogressInstance = module.default;
+          nprogressInstance.configure({
+            minimum: 0,
+            template: `
+          <div class="bar" role="bar">
+            <div class="peg"></div>
+          </div>`,
+          });
+          return nprogressInstance;
+        });
+      }
+      return nprogressPromise;
+    };
+
+    const updateHeaderOnScroll = () => {
+      scrollFrame = 0;
+      const scrollTopCoordinate = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop;
       const siteHeaderElement = document.querySelector(".site-header");
       if (scrollTopCoordinate === topmostCoordinate) {
         siteHeaderElement?.classList.remove("yya");
@@ -283,20 +321,27 @@ export class Events {
         siteHeaderElement?.classList.add("sabit");
       }
       currentTopCoordinate = scrollTopCoordinate;
-      // @ts-ignore
-      import("nprogress").then((module) => {
-        module.default.configure({
-          minimum: 0,
-          template: `
-          <div class="bar" role="bar">
-            <div class="peg"></div>
-          </div>`,
-        });
-        const surPlus = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const coorY = scrollTopCoordinate / surPlus;
-        module.default.set(coorY);
+
+      const surPlus = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      if (surPlus <= 0) {
+        return;
+      }
+      const coorY = Math.min(1, Math.max(0, scrollTopCoordinate / surPlus));
+      getNProgress().then((np) => {
+        np.set(coorY);
       });
-    });
+    };
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollFrame) {
+          return;
+        }
+        scrollFrame = window.requestAnimationFrame(updateHeaderOnScroll);
+      },
+      { passive: true }
+    );
   }
 
   /**
@@ -452,17 +497,18 @@ export class Events {
       bodyElement.classList.remove("dark");
     }
 
+    bodyElement.style.backgroundSize = "";
+    bodyElement.style.backgroundRepeat = "";
     switch (themeData?.bg_img_strategy) {
       case "cover":
         bodyElement.style.backgroundSize = "cover";
+        bodyElement.style.backgroundRepeat = "no-repeat";
         break;
       case "no-repeat":
       case "repeat":
         bodyElement.style.backgroundRepeat = themeData.bg_img_strategy;
         break;
       default:
-        bodyElement.style.backgroundSize = "auto";
-        bodyElement.style.backgroundRepeat = "auto";
         break;
     }
   }
@@ -471,17 +517,20 @@ export class Events {
    * 监听系统暗色模式切换事件
    *
    * 切换为跟随系统的暗色模式有以下几种情况：
-   * 1、用户首次安装，还未具有 systemMode 本地存储，此时如果监听到系统暗色模式切换事件，则跟随系统暗色模式。并将 systemMode 设置为 true
-   * 2、切换为暗色模式后，用户手动切换为浅色模式，将 systemMode 设置为 false
-   * 3、再次监听到系统暗色模式切换事件，将 systemMode 设置为 true
+   * 1、用户未手动选择主题且站点未将深色主题设为默认时，跟随系统暗色模式
+   * 2、站点默认主题明确为深色主题（bg_isdefault 且 bg_night）时，首次访问保持站点默认深色模式
+   * 3、用户手动切换主题后，将 systemMode 设置为 false
+   * 4、监听到系统暗色模式实时切换事件时，跟随系统并将 systemMode 设置为 true
    */
   @documentFunction(false)
   public registerSystemDarkModeChangeEvent() {
     const bodyElement = document.querySelector("body") as HTMLBodyElement;
     const systemMode = localStorage.getItem("systemMode");
+    const hasLocalTheme = Boolean(localStorage.getItem("sakuraTheme"));
     const systemDarkMode = window.matchMedia("(prefers-color-scheme: dark)");
 
-    if (!systemMode || systemMode === "true") {
+    const defaultThemeIsDark = !hasLocalTheme && bodyElement.classList.contains("dark");
+    if (systemMode === "true" || (!systemMode && !defaultThemeIsDark)) {
       if (systemDarkMode.matches) {
         bodyElement.classList.add("dark");
       } else {
@@ -489,14 +538,14 @@ export class Events {
       }
     }
 
-    window.matchMedia("(prefers-color-scheme: dark)").onchange = (event) => {
+    systemDarkMode.addEventListener("change", (event) => {
       if (event.matches) {
         bodyElement.classList.add("dark");
       } else {
         bodyElement.classList.remove("dark");
       }
       localStorage.setItem("systemMode", "true");
-    };
+    });
   }
 }
 
