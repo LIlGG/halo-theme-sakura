@@ -226,6 +226,12 @@
   "theme": {
     "change_button_text": "Switch Theme | SCHEME TOOL"
   },
+  "footer": {
+    "runtime_prefix": "Running for",
+    "stats_posts": "Posts",
+    "stats_comments": "Comments",
+    "stats_visits": "Visits"
+  },
   "language": {
     "switch": "Switch language"
   },

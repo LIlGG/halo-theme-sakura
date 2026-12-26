@@ -1238,6 +1238,24 @@ spec:
           value: ""
           help: 应与公安备案信息内的编号一致
         - $formkit: switch
+          name: footer_site_runtime
+          id: footer_site_runtime
+          label: 显示站点运行时间
+          value: false
+          help: 开启后在页脚实时展示建站至今已运行的时长
+        - $formkit: text
+          if: "$get(footer_site_runtime).value == true"
+          name: footer_site_launch_date
+          label: 建站日期
+          value: "2024-01-01"
+          placeholder: "2024-01-01 或 2024-01-01 00:00:00"
+          help: 填写站点上线日期，用于实时计算累计运行时长
+        - $formkit: switch
+          name: footer_site_stats
+          label: 显示站点统计信息
+          value: false
+          help: 使用 Halo 原生统计展示全站文章、评论与访客总数（无需外部统计脚本）
+        - $formkit: switch
           name: head_notice
           id: head_notice
           label: 开启公告

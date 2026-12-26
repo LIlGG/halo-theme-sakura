@@ -39,6 +39,40 @@
       </span>
     </p>
   </div>
+  <div
+    class="footer-status-card"
+    th:if="${theme.config.others.footer_site_runtime or theme.config.others.footer_site_stats}"
+  >
+    <div
+      class="footer-runtime-row"
+      th:if="${theme.config.others.footer_site_runtime and not #strings.isEmpty(theme.config.others.footer_site_launch_date)}"
+    >
+      <span class="status-live-dot" aria-hidden="true"></span>
+      <span data-i18n="footer.runtime_prefix">站点已运行</span>
+      <strong
+        class="footer-runtime-value"
+        th:attr="data-launch-date=${theme.config.others.footer_site_launch_date}"
+      >--</strong>
+    </div>
+    <div
+      class="footer-stats-row"
+      th:if="${theme.config.others.footer_site_stats}"
+      th:with="siteStats = ${siteStatsFinder.getStats()}"
+    >
+      <span class="footer-stat-item">
+        <span data-i18n="footer.stats_posts">文章</span>
+        <strong th:text="${siteStats.post ?: 0}">0</strong>
+      </span>
+      <span class="footer-stat-item" th:unless="${theme.config.others.keep_record_mode}">
+        <span data-i18n="footer.stats_comments">评论</span>
+        <strong th:text="${siteStats.comment ?: 0}">0</strong>
+      </span>
+      <span class="footer-stat-item">
+        <span data-i18n="footer.stats_visits">访客</span>
+        <strong th:text="${siteStats.visit ?: 0}">0</strong>
+      </span>
+    </div>
+  </div>
   <div class="footer-device">
     <p class="footer-site-time">
       ©

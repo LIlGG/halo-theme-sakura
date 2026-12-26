@@ -1,3 +1,88 @@
+.footer-status-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.75rem auto 1rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 10px;
+  background: var(--widget-background-color);
+  border: 1px solid var(--link-application-border-color, rgba(0, 0, 0, 0.08));
+  box-shadow: 0 2px 12px -6px rgba(0, 0, 0, 0.12);
+  font-size: 0.82rem;
+  color: var(--color);
+
+  & .footer-runtime-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    line-height: 1.5;
+
+    & .status-live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+      animation: sakuraLivePulse 2.4s ease-in-out infinite;
+    }
+
+    & .footer-runtime-value {
+      color: var(--body-color);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  & .footer-stats-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    padding-top: 0.45rem;
+    width: 100%;
+    border-top: 1px dashed var(--link-application-border-color, rgba(0, 0, 0, 0.12));
+
+    &:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    & .footer-stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+
+      & strong {
+        color: var(--body-color);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .footer-runtime-row .status-live-dot {
+      animation: none;
+    }
+  }
+}
+
+@keyframes sakuraLivePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.18);
+  }
+
+  50% {
+    box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.32);
+  }
+}
+
 .footer-device {
   display: flex;
   justify-content: center;
