@@ -33,8 +33,12 @@ export default class Categories {
     await import("echarts/renderers").then((module) => {
       echarts.use([module.CanvasRenderer]);
     });
-    const values = Object.values(categoryRadar) as number[];
-    const keys = Object.keys(categoryRadar) as string[];
+    const radarData = (window as unknown as { categoryRadar?: Record<string, number> }).categoryRadar;
+    if (!radarData) {
+      return;
+    }
+    const values = Object.values(radarData);
+    const keys = Object.keys(radarData);
     if (keys.length < 3) {
       return;
     }

@@ -33,9 +33,13 @@ export default class Tags {
     if (!wordCloudElement) {
       return;
     }
+    const sourceWordClouds = (window as unknown as { wordClouds?: object[] }).wordClouds;
+    if (!Array.isArray(sourceWordClouds) || sourceWordClouds.length === 0) {
+      return;
+    }
     // @ts-ignore
     const d3 = await import("d3");
-    const cloneWords = cloneDeep(wordClouds);
+    const cloneWords = cloneDeep(sourceWordClouds);
     var layout = cloud()
       .size([wordCloudElement.offsetWidth, wordCloudElement.offsetHeight])
       .words(cloneWords)

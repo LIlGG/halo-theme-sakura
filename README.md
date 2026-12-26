@@ -1,12 +1,12 @@
 <h1 align="center">Sakura<img src="https://media.giphy.com/media/mGcNjsfWAjY5AEZNw6/giphy.gif" width="50"></h1>
 <p align="center">
-  <a href="https://github.com/halo-dev/halo"><img alt="Halo version" src="https://img.shields.io/badge/halo-2.17.0%2B-brightgreen?style=for-the-badge" /></a>
+  <a href="https://github.com/halo-dev/halo"><img alt="Halo version" src="https://img.shields.io/badge/halo-2.22.2%2B-brightgreen?style=for-the-badge" /></a>
   <a href="https://github.com/LIlGG/halo-theme-sakura"><img alt="Build Status" src="https://img.shields.io/badge/build-positive-brightgreen?style=for-the-badge"></a>
-  <a href="https://github.com/prettier/prettier"><img alt="Code Style: Prettier" src="https://img.shields.io/badge/release-2.0.0-blue?style=for-the-badge"></a>
+  <a href="https://github.com/LIlGG/halo-theme-sakura/releases"><img alt="Latest Release" src="https://img.shields.io/github/v/release/LIlGG/halo-theme-sakura?style=for-the-badge"></a>
   <a href="./LICENSE"><img alt="LICENSE MIT" src="https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge"></a>
 </p>
 <p align="center">
-  <a href="https://lixingyong.com">预览</a> | <a href="#安装主题">安装</a> | <a href="https://lixingyong.com/archives/halo%E4%B8%BB%E9%A2%98sakura%E9%A3%9F%E7%94%A8%E8%AF%B4%E6%98%8E">使用文档</a> | <a href="https://github.com/LIlGG/halo-theme-sakura/commits/next">更新记录</a>
+  <a href="https://lixingyong.com">预览</a> | <a href="#安装主题">安装</a> | <a href="https://lixingyong.com/archives/halo%E4%B8%BB%E9%A2%98sakura%E9%A3%9F%E7%94%A8%E8%AF%B4%E6%98%8E">使用文档</a> | <a href="https://github.com/LIlGG/halo-theme-sakura/releases">更新记录</a>
 </p>
 
 ## 🧐 说明
@@ -40,7 +40,7 @@ DEMO：[https://lixingyong.com/](https://lixingyong.com/)
 
 ### 安装主题
 
-#### 自动安装（Halo 的版本需要 >= 2.6.0）
+#### 自动安装（Halo 的版本需要 >= 2.22.2）
 
 主题已上架 [Halo 官方应用市场 - Sakura](https://halo.run/store/apps/app-YGkgz)
 
@@ -52,7 +52,7 @@ DEMO：[https://lixingyong.com/](https://lixingyong.com/)
   ![Alt text](./docs/image.png)
 
 #### 手动安装
-1. 点击[下载](https://github.com/LIlGG/halo-theme-sakura/archive/next.zip)
+1. 前往 [Releases](https://github.com/LIlGG/halo-theme-sakura/releases) 下载最新版本的主题包（zip）
 2. 进入 Halo 后台 -> 主题
 3. 点击右上角 “主题”， 在弹出的窗口中选择 “安装主题”
 4. 选择下载好的主题包（zip）

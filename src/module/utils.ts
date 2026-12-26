@@ -185,17 +185,40 @@ export class Utils {
    */
   @documentFunction()
   public registerHighlight() {
-    const preElements = document.querySelectorAll("pre") as NodeListOf<HTMLElement>;
-    preElements.forEach((preElement) => {
-      preElement.classList.add("highlight-wrap");
-      preElement.setAttribute("autocomplete", "off");
-      preElement.setAttribute("autocorrect", "off");
-      preElement.setAttribute("autocapitalize", "off");
-      preElement.setAttribute("spellcheck", "false");
-      preElement.setAttribute("contenteditable", "false");
+    const preElements = Array.from(document.querySelectorAll<HTMLElement>("pre")).filter((preElement) => {
+      if (preElement.dataset.sakuraHighlighted === "true") {
+        return false;
+      }
+      return Boolean(preElement.querySelector("code"));
+    });
+    if (preElements.length === 0) {
+      return;
+    }
 
-      const codeElement = preElement.querySelector("code") as HTMLElement;
-      import("highlight.js").then(async (highlight) => {
+    const isCodeLine = sakura.getThemeConfig("post", "code_line", Boolean)?.valueOf();
+
+    import("highlight.js").then(async (highlight) => {
+      let highlightLineNumber: any = null;
+      if (isCodeLine) {
+        // @ts-ignore
+        highlightLineNumber = await import("../libs/highlightjs-line-numbers");
+        highlightLineNumber.registerHljsLineNumbers(highlight.default);
+        highlightLineNumber.injectHljsLineNumbersCss();
+      }
+
+      preElements.forEach((preElement) => {
+        const codeElement = preElement.querySelector<HTMLElement>("code");
+        if (!codeElement || preElement.dataset.sakuraHighlighted === "true") {
+          return;
+        }
+        preElement.dataset.sakuraHighlighted = "true";
+        preElement.classList.add("highlight-wrap");
+        preElement.setAttribute("autocomplete", "off");
+        preElement.setAttribute("autocorrect", "off");
+        preElement.setAttribute("autocapitalize", "off");
+        preElement.setAttribute("spellcheck", "false");
+        preElement.setAttribute("contenteditable", "false");
+
         let lang = "";
         codeElement.classList.forEach((className) => {
           if (className.startsWith("language-")) {
@@ -203,30 +226,20 @@ export class Utils {
           }
         });
 
-        let language = highlight.default.getLanguage(lang);
-        // 如果没有指定语言或者无法获取到语言，则启用自动检测
+        const language = highlight.default.getLanguage(lang);
         if (!language) {
-          codeElement.classList.remove(`language-${lang}`);
-          const autoLanguage = highlight.default.highlightAuto(codeElement.textContent || "");
-          // 自定检测失败，则使用默认的 plain text
-          if (!autoLanguage.language) {
-            lang = "text";
-          } else {
-            lang = autoLanguage.language;
+          if (lang) {
+            codeElement.classList.remove(`language-${lang}`);
           }
-          // 重新为 highlightElement 设置语言
+          const autoLanguage = highlight.default.highlightAuto(codeElement.textContent || "");
+          lang = autoLanguage.language || "text";
           codeElement.classList.add(`language-${lang}`);
         }
         codeElement.setAttribute("data-rel", lang.toUpperCase());
         codeElement.classList.add(lang.toLowerCase());
         highlight.default.highlightElement(codeElement);
-        const isCodeLine = sakura.getThemeConfig("post", "code_line", Boolean)?.valueOf();
-        // 控制代码是否增加行号
-        if (isCodeLine) {
-          // @ts-ignore
-          const highlightLineNumber = await import("../libs/highlightjs-line-numbers");
-          highlightLineNumber.registerHljsLineNumbers(highlight.default);
-          highlightLineNumber.injectHljsLineNumbersCss();
+
+        if (isCodeLine && highlightLineNumber) {
           // @ts-ignore
           highlight.default.lineNumbersBlock(codeElement);
         }
@@ -239,15 +252,24 @@ export class Utils {
    */
   @documentFunction()
   public registerCopyCode() {
-    const codeElements = document.querySelectorAll("pre code");
-    codeElements.forEach((codeElement) => {
-      const copyElement = document.createElement("span");
-      copyElement.classList.add("copy-code");
-      copyElement.classList.add("flex-child-center");
-      copyElement.setAttribute("title", sakura.translate("common.copy_code", "复制代码"));
-      copyElement.innerHTML = `<span class="iconify" data-icon="fa:clipboard"></span>`;
-      codeElement.after(copyElement);
-      import("clipboard").then((module) => {
+    const codeElements = Array.from(document.querySelectorAll<HTMLElement>("pre code")).filter((codeElement) => {
+      return !codeElement.parentElement?.querySelector(".copy-code");
+    });
+    if (codeElements.length === 0) {
+      return;
+    }
+
+    import("clipboard").then((module) => {
+      codeElements.forEach((codeElement) => {
+        if (codeElement.parentElement?.querySelector(".copy-code")) {
+          return;
+        }
+        const copyElement = document.createElement("span");
+        copyElement.classList.add("copy-code");
+        copyElement.classList.add("flex-child-center");
+        copyElement.setAttribute("title", sakura.translate("common.copy_code", "复制代码"));
+        copyElement.innerHTML = `<span class="iconify" data-icon="fa:clipboard"></span>`;
+        codeElement.after(copyElement);
         new module.default(copyElement, {
           target: () => codeElement,
         });
@@ -255,17 +277,28 @@ export class Utils {
     });
   }
 
+  private tocbotModule: any = null;
+
   /**
    * 注册 Toc (目录)
    */
   @documentFunction()
   public registerToc() {
     const tocContainerElements = document.querySelectorAll(".toc-container");
+    if (tocContainerElements.length === 0) {
+      if (this.tocbotModule) {
+        this.tocbotModule.destroy();
+      }
+      return;
+    }
+
     const headerOffset = 75;
-    tocContainerElements?.forEach((tocContainerElement) => {
-      import("tocbot").then((tocbot) => {
+    import("tocbot").then((tocbot) => {
+      this.tocbotModule = tocbot.default;
+      tocbot.default.destroy();
+      tocContainerElements.forEach((tocContainerElement) => {
         const tocElement = tocContainerElement.querySelector(".toc");
-        const offset = tocContainerElement.getBoundingClientRect().top + window.pageYOffset;
+        const offset = tocContainerElement.getBoundingClientRect().top + window.scrollY;
         const collapseDepth = sakura.getThemeConfig("post", "toc_depth", Number)?.valueOf();
         if (!tocElement) {
           return;

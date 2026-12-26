@@ -39,9 +39,14 @@
       <div class="card-container category-show">
         <div class="card">
           <div id="category-echarts"></div>
-          <script type="text/javascript" th:inline="javascript">
-            const categories = /*[[${categoryFinder.listAll()}]]*/
-            const categoryRadar = categories.reduce((acc,curr)=> (acc[curr.spec.displayName]=curr.postCount,acc),{});
+          <script data-pjax type="text/javascript" th:inline="javascript">
+            (function () {
+              const categories = /*[[${categoryFinder.listAll()}]]*/ [];
+              window.categoryRadar = categories.reduce((acc, curr) => {
+                acc[curr.spec.displayName] = curr.postCount;
+                return acc;
+              }, {});
+            })();
           </script>
         </div>
       </div>
