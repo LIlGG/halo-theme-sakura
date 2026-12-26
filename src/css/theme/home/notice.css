@@ -1,28 +1,111 @@
 .notice {
-  padding: 20px;
-  border: 1px dashed #ddd;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid var(--link-application-border-color, rgba(0, 0, 0, 0.08));
   color: var(--color);
   position: relative;
   display: flex;
   align-items: center;
+  gap: 0.7rem;
   width: 100%;
+  box-sizing: border-box;
   background: var(--notice-background-color);
-  border-radius: 10px;
-  animation: main 0.6s;
+  border-radius: 999px;
+  box-shadow: 0 2px 12px -6px rgba(0, 0, 0, 0.12);
+  animation: main 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 
-  & .notice-content {
-    display: contents;
-    vertical-align: middle;
-    width: 100%;
+  & .notice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--theme-color);
+    font-size: 1.05rem;
   }
 
-  & .iconify {
-    color: #999;
-    padding-right: 10px;
+  & .notice-viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  & .notice-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  & .notice-content {
+    white-space: nowrap;
+    line-height: 1.6;
+    font-size: 0.92rem;
+
+    & p {
+      display: inline;
+      margin: 0;
+    }
+
+    & p + p::before {
+      content: "  ·  ";
+      opacity: 0.5;
+    }
+  }
+
+  &.is-scrolling {
+    & .notice-viewport {
+      mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+
+    & .notice-track {
+      max-width: none;
+      gap: 3.5rem;
+      will-change: transform;
+      animation: sakuraNoticeMarquee var(--notice-duration, 18s) linear infinite;
+    }
+
+    &:hover .notice-track,
+    &:focus-within .notice-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.is-scrolling {
+      & .notice-viewport {
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+
+      & .notice-track {
+        animation: none;
+        max-width: 100%;
+      }
+
+      & .notice-content {
+        white-space: normal;
+      }
+
+      & .notice-content-clone {
+        display: none;
+      }
+    }
   }
 
   @mixin screens-md {
-    margin-top: 40px;
-    margin-bottom: 20px;
+    margin-top: 28px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    padding: 0.65rem 0.9rem;
+  }
+}
+
+@keyframes sakuraNoticeMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(calc(-50% - 1.75rem), 0, 0);
   }
 }

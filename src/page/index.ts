@@ -8,6 +8,60 @@ export default class Index {
   }
 
   /**
+   * 注册首页横向滚动公告栏
+   */
+  @documentFunction()
+  public registerNoticeMarquee() {
+    const noticeElement = document.querySelector<HTMLElement>(".notice[data-notice-scroll]");
+    if (!noticeElement) {
+      return;
+    }
+    if (noticeElement.dataset.noticeScroll === "false") {
+      return;
+    }
+    const viewport = noticeElement.querySelector<HTMLElement>(".notice-viewport");
+    const track = noticeElement.querySelector<HTMLElement>(".notice-track");
+    const content = noticeElement.querySelector<HTMLElement>(".notice-content");
+    if (!viewport || !track || !content) {
+      return;
+    }
+
+    const baseSeconds = Math.min(60, Math.max(6, Number(noticeElement.dataset.noticeSpeed) || 18));
+
+    const updateMarquee = () => {
+      const existingClone = track.querySelector(".notice-content-clone");
+      if (existingClone) {
+        existingClone.remove();
+      }
+      noticeElement.classList.remove("is-scrolling");
+
+      const contentWidth = content.scrollWidth;
+      const viewportWidth = viewport.clientWidth;
+      const byteLength = new TextEncoder().encode(content.textContent?.trim() || "").length;
+      const shouldScroll = contentWidth > viewportWidth + 2 || byteLength > 142;
+      if (!shouldScroll) {
+        return;
+      }
+
+      const clone = content.cloneNode(true) as HTMLElement;
+      clone.classList.add("notice-content-clone");
+      clone.setAttribute("aria-hidden", "true");
+      track.appendChild(clone);
+
+      const scale = Math.max(1, contentWidth / Math.max(viewportWidth, 320));
+      const duration = Math.round(baseSeconds * Math.min(scale, 2.5) * 10) / 10;
+      noticeElement.style.setProperty("--notice-duration", `${duration}s`);
+      noticeElement.classList.add("is-scrolling");
+    };
+
+    updateMarquee();
+    if (noticeElement.dataset.noticeResizeBound !== "true") {
+      noticeElement.dataset.noticeResizeBound = "true";
+      window.addEventListener("resize", updateMarquee, { passive: true });
+    }
+  }
+
+  /**
    * 注册下拉箭头功能
    */
   @documentFunction()
