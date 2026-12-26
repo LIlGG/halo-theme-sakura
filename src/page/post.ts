@@ -54,7 +54,6 @@ export default class Post {
     rewardMainElement.style.visibility = "hidden";
     rewardMainElement.style.display = "block";
     const subWidth = rewardMainElement.offsetWidth;
-    console.log(parentWidth, subWidth);
     rewardMainElement.style.display = "none";
     rewardMainElement.style.visibility = "visible";
     const subLeft = parentWidth / 2 - subWidth / 2;
@@ -70,14 +69,14 @@ export default class Post {
     if (!contentElement) {
       return;
     }
+    const isOriginal = sakura.getPageConfig("isOriginal");
     if (
-      sakura.getPageConfig("isOriginal") == "false" ||
+      String(isOriginal) !== "true" ||
       !sakura.getThemeConfig("post", "post_original_copy", Boolean)?.valueOf()
     ) {
       return;
     }
     contentElement.addEventListener("copy", (event) => {
-      event.preventDefault();
       const selection = window.getSelection();
       if (!selection) {
         return;
@@ -87,13 +86,15 @@ export default class Post {
         return;
       }
       const postArticleElement = document.querySelector(".post-article") as HTMLElement;
-      if (!postArticleElement) {
+      if (!postArticleElement || !event.clipboardData) {
         return;
       }
-      const owner = postArticleElement.getAttribute("data-owner");
-      const url = postArticleElement.getAttribute("data-url");
-      const siteName = postArticleElement.getAttribute("data-siteName");
-      let copyrightTemplateHtml = `
+      event.preventDefault();
+      const owner = postArticleElement.getAttribute("data-owner") || "";
+      const rawUrl = postArticleElement.getAttribute("data-url") || "";
+      const url = rawUrl.startsWith("http") ? rawUrl : `${window.location.origin}${rawUrl}`;
+      const siteName = postArticleElement.getAttribute("data-siteName") || "";
+      const copyrightTemplateHtml = `
       ${sakura.translate(
         "post.copyright_template_html.info",
         `# 商业转载请联系作者获得授权，非商业转载请注明出处。<br>`
@@ -104,18 +105,15 @@ export default class Post {
       )}
       ${sakura.translate("post.copyright_template_html.author", `# 作者(Author): ${owner} <br>`, { postAuthor: owner })}
       ${sakura.translate("post.copyright_template_html.url", `# 链接(URL): ${url} <br>`, { postUrl: url })}
-      ${sakura.translate("post.copyright_template_html.url", `# 来源(Source): ${siteName} <br>`, {
+      ${sakura.translate("post.copyright_template_html.source", `# 来源(Source): ${siteName} <br>`, {
         siteName: siteName,
       })}
       <br>
       `;
-      const copyText = selection.toString();
-      const htmlStr = `${copyrightTemplateHtml}${copyText.replace(/\r\n/g, "<br>")}`;
-      const textStr = `${copyrightTemplateHtml.replace(/<br>/g, "\n")}${copyText.replace(/\r\n/g, "\n")}`;
-      if (event.clipboardData) {
-        event.clipboardData.setData("text/html", htmlStr);
-        event.clipboardData.setData("text/plain", textStr);
-      }
+      const htmlStr = `${copyrightTemplateHtml}${selectedText.replace(/\r\n/g, "<br>")}`;
+      const textStr = `${copyrightTemplateHtml.replace(/<br>/g, "\n")}${selectedText.replace(/\r\n/g, "\n")}`;
+      event.clipboardData.setData("text/html", htmlStr);
+      event.clipboardData.setData("text/plain", textStr);
     });
   }
 

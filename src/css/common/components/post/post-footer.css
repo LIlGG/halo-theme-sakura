@@ -123,7 +123,7 @@
     margin-right: 5px;
 
     &:hover {
-      color: var(--threme-color);
+      color: var(--theme-color);
     }
   }
 
