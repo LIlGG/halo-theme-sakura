@@ -9,7 +9,7 @@
   z-index: 9;
   pointer-events: none;
   transform: translateX(-15.625rem);
-  transition: transform 0.5s ease-out;
+  transition: transform var(--motion-duration-slow) var(--motion-ease-out);
 
   & .sidebar-close {
     position: fixed;

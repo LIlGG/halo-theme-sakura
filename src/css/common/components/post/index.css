@@ -19,7 +19,7 @@
 @keyframes main {
   0% {
     opacity: 0;
-    transform: translateY(50px);
+    transform: translateY(16px);
   }
 
   100% {
