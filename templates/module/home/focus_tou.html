@@ -1,6 +1,12 @@
-<th:block th:fragment="focus_tou">
-  <th:block th:if="${theme.config.mainScreen.focus_tou == 'avatar'}">
-    <div class="header-tou no-select">
+<th:block
+  th:fragment="focus_tou"
+  th:with="focusTou = ${theme.config.mainScreen.focus_tou},
+    showAvatar = ${focusTou == 'avatar' or focusTou == 'avatar-glitch'},
+    showGlitch = ${focusTou == 'glitch-text' or focusTou == 'avatar-glitch'},
+    isCombined = ${focusTou == 'avatar-glitch'}"
+>
+  <th:block th:if="${showAvatar}">
+    <div class="header-tou no-select" th:classappend="${isCombined ? 'header-tou-combined' : ''}">
       <a th:href="${site.url}" aria-label="access the homepage of this website.">
         <img
           th:if="${#strings.isEmpty(site.logo)}"
@@ -19,10 +25,11 @@
       </a>
     </div>
   </th:block>
-  <th:block th:if="${theme.config.mainScreen.focus_tou == 'glitch-text'}">
+  <th:block th:if="${showGlitch}">
     <h1
       th:if="${not #strings.isEmpty(theme.config.mainScreen.glitch_text)}"
       class="center-text glitch"
+      th:classappend="${isCombined ? 'glitch-with-avatar' : ''}"
       th:attr="data-text=${theme.config.mainScreen.glitch_text}"
       th:text="${theme.config.mainScreen.glitch_text}"
     ></h1>
