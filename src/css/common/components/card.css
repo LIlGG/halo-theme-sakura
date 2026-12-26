@@ -3,8 +3,8 @@
   text-align: center;
   border: 0;
   border-radius: 10px;
-  color: rgba(0, 0, 0, 0.87);
-  background: var(--background-color);
+  color: var(--text-primary);
+  background: var(--surface-card);
   background-size: cover;
   box-shadow: var(--card-container-box-shadow);
 
@@ -31,7 +31,7 @@
         }
 
         &.chip-default {
-          color: #34495e;
+          color: var(--card-container-title-color);
         }
       }
     }

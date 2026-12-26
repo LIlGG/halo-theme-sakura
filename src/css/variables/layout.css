@@ -40,10 +40,33 @@
   --yya-header-top: 0;
   --header-background: #fff;
 
-  --body-color: #464646;
-  --color: #666;
-  --background-color: #fff;
-  --header-user-option-hover-background-color: #fff;
+  /* 语义色阶令牌（浅色默认） */
+  --surface-page: #ffffff;
+  --surface-card: #ffffff;
+  --surface-subtle: #f6f6f7;
+  --border-subtle: #e6e6e6;
+  --border-dashed: #dddddd;
+  --text-primary: #2c2d30;
+  --text-secondary: #555860;
+  --text-muted: #767a82;
+  --inline-code-bg: #fefac7;
+  --inline-code-color: #e67474;
+  --blockquote-bg: rgba(0, 0, 0, 0.025);
+  --blockquote-color: #57606a;
+  --blockquote-border: #c6cbd1;
+  --kbd-bg: #ffffff;
+  --kbd-color: #444d56;
+  --kbd-border: #c6cbd1;
+  --kbd-shadow-color: #959da5;
+  --hr-dots-color: rgba(0, 0, 0, 0.45);
+  --table-header-bg: rgba(0, 0, 0, 0.06);
+  --table-hover-bg: rgba(0, 0, 0, 0.07);
+  --table-border: #dddddd;
+
+  --body-color: var(--text-primary);
+  --color: var(--text-secondary);
+  --background-color: var(--surface-page);
+  --header-user-option-hover-background-color: var(--surface-subtle);
 
   /* 公告通知 */
   --notice-background-color: #fbfbfb50;
@@ -59,8 +82,8 @@
   --post-list-thumb-more-color: #666;
 
   /* 小工具控件 */
-  --widget-background-color: #fff;
-  --theme-item-background-color: #fff;
+  --widget-background-color: var(--surface-card);
+  --theme-item-background-color: var(--surface-card);
 
   /* 移动端控件 */
   --mobile-nav-toggle-background-color: var(--theme-color);
@@ -71,10 +94,10 @@
   --minicode-color: #000;
 
   /* 内容主体 */
-  --entry-content-text-color: #7d7d7d;
-  --entry-content-heading-color: #000;
-  --entry-content-list-color: #666;
-  --entry-content-table-color: #000;
+  --entry-content-text-color: #5f6368;
+  --entry-content-heading-color: #1f2328;
+  --entry-content-list-color: #555860;
+  --entry-content-table-color: #2c2d30;
   --entry-content-pre-white-space: var(--pre-white-space, pre);
 
   /* card */
@@ -87,10 +110,10 @@
 
   /* links */
   --links-description-color: #999;
-  --link-application-border-color: #eee;
+  --link-application-border-color: var(--border-subtle);
   --link-application-notice-bg: var(--notice-background-color);
   --link-application-field-bg: rgba(255, 255, 255, 0.72);
-  --link-application-field-border: #e6e6e6;
+  --link-application-field-border: var(--border-subtle);
   --link-application-status-error-color: #c45c5c;
   --language-card-bg: #ffffff;
   --language-card-border: rgba(0, 0, 0, 0.08);
@@ -102,48 +125,89 @@
 }
 
 .dark {
-  --theme-brightness: 0.7;
-  --body-color: #eee;
-  --header-background: rgba(49, 54, 59, 0.85);
-  --header-user-option-hover-background-color: #31363b;
-  --color: #eee;
-  --background-color: #31363b;
+  color-scheme: dark;
+
+  /* 语义色阶令牌（方案 A · 温润炭夜） */
+  --surface-page: #1f2328;
+  --surface-card: #272c33;
+  --surface-subtle: #2e343d;
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-dashed: rgba(255, 255, 255, 0.16);
+  --text-primary: #e8edf3;
+  --text-secondary: #c5ced8;
+  --text-muted: #9aa5b1;
+  --inline-code-bg: rgba(254, 150, 0, 0.16);
+  --inline-code-color: #ffb86c;
+  --blockquote-bg: rgba(255, 255, 255, 0.04);
+  --blockquote-color: #b4bec9;
+  --blockquote-border: rgba(255, 255, 255, 0.24);
+  --kbd-bg: #2e343d;
+  --kbd-color: #e8edf3;
+  --kbd-border: rgba(255, 255, 255, 0.22);
+  --kbd-shadow-color: rgba(0, 0, 0, 0.45);
+  --hr-dots-color: rgba(232, 237, 243, 0.48);
+  --table-header-bg: rgba(255, 255, 255, 0.06);
+  --table-hover-bg: rgba(255, 255, 255, 0.08);
+  --table-border: rgba(255, 255, 255, 0.14);
+
+  --theme-brightness: 0.85;
+  --body-color: var(--text-primary);
+  --header-background: rgba(31, 35, 40, 0.88);
+  --header-user-option-hover-background-color: var(--surface-subtle);
+  --color: var(--text-secondary);
+  --background-color: var(--surface-page);
   --first-screen-background-blend-overlay: var(--background-color);
-  --first-screen-header-info-text-color: #fff;
-  --first-screen-header-info-background-color: rgba(0, 0, 0, 0.7);
-  --notice-background-color: #222;
-  --home-divider-border: 6px dotted #535a63;
-  --post-list-thumb-box-shadow: 0 1px 35px -8px rgba(0, 0, 0, 0.8);
-  --post-list-thumb-title-color: #b0b0b0;
-  --post-list-thumb-meta-color: #888;
-  --post-list-thumb-abstract-color: #b0b0b0;
-  --post-list-thumb-more-color: #888;
-  --widget-background-color: rgba(38, 38, 38, 0.8);
-  --theme-item-background-color: #31363b;
-  --mobile-menu-text-color: #eee;
-  --mobile-search-background-color: #303339;
-  --entry-content-heading-color: #ccc;
-  --entry-content-text-color: #ffffffcc;
-  --entry-content-list-color: #ffffffcc;
-  --entry-content-table-color: #ffffffcc;
-  --card-container-box-shadow: 0 1px 35px -8px rgba(0, 0, 0, 0.8);
-  --card-container-title-color: #ccc;
-  --photo-group-change-color: #222;
-  --photo-group-change-active-color: #ccc;
-  --links-description-color: #b0b0b0;
-  --site-content-background-color: transparent;
-  --link-application-border-color: #3a4149;
-  --link-application-notice-bg: var(--notice-background-color);
-  --link-application-field-bg: rgba(38, 38, 38, 0.72);
-  --link-application-field-border: #535a63;
+  --first-screen-header-info-text-color: #f3f6fa;
+  --first-screen-header-info-background-color: rgba(15, 18, 24, 0.72);
+  --notice-background-color: var(--surface-card);
+  --home-divider-border: 1px dashed var(--border-dashed);
+  --post-list-thumb-box-shadow: 0 4px 28px -8px rgba(0, 0, 0, 0.65);
+  --post-list-thumb-title-color: var(--text-primary);
+  --post-list-thumb-meta-color: var(--text-muted);
+  --post-list-thumb-abstract-color: var(--text-secondary);
+  --post-list-thumb-more-color: var(--text-muted);
+  --widget-background-color: var(--surface-card);
+  --theme-item-background-color: var(--surface-subtle);
+  --mobile-menu-text-color: var(--text-primary);
+  --mobile-search-background-color: var(--surface-subtle);
+  --entry-content-heading-color: var(--text-primary);
+  --entry-content-text-color: var(--text-secondary);
+  --entry-content-list-color: var(--text-secondary);
+  --entry-content-table-color: var(--text-secondary);
+  --card-container-box-shadow: 0 4px 28px -8px rgba(0, 0, 0, 0.65);
+  --card-container-title-color: var(--text-primary);
+  --photo-group-change-color: var(--text-muted);
+  --photo-group-change-active-color: var(--text-primary);
+  --links-description-color: var(--text-muted);
+  --site-content-background-color: rgba(31, 35, 40, 0.86);
+  --link-application-border-color: var(--border-subtle);
+  --link-application-notice-bg: var(--surface-card);
+  --link-application-field-bg: var(--surface-subtle);
+  --link-application-field-border: var(--border-subtle);
   --link-application-status-error-color: #f0b4b4;
-  --language-card-bg: #262a30;
-  --language-card-border: rgba(255, 255, 255, 0.1);
+  --language-card-bg: var(--surface-card);
+  --language-card-border: var(--border-subtle);
   --language-card-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.65), 0 2px 10px -2px rgba(0, 0, 0, 0.4);
-  --language-banner-tint: #2e333b;
+  --language-banner-tint: var(--surface-subtle);
   --language-divider: rgba(255, 255, 255, 0.08);
   --language-row-hover: rgba(255, 255, 255, 0.08);
-  --language-muted: #9c98a1;
+  --language-muted: var(--text-muted);
+
+  /* 全局 Halo 评论组件深色模式语义映射 */
+  --halo-comment-widget-base-color: var(--text-primary);
+  --halo-comment-widget-base-info-color: var(--text-muted);
+  --halo-comment-widget-base-border-radius: 8px;
+  --halo-comment-widget-component-form-input-bg-color: var(--surface-subtle);
+  --halo-comment-widget-component-form-input-color: var(--text-primary);
+  --halo-comment-widget-component-form-input-border-color: var(--border-subtle);
+  --halo-comment-widget-component-form-input-border-color-focus: var(--theme-color);
+  --halo-comment-widget-component-form-button-submit-bg-color: var(--theme-color);
+  --halo-comment-widget-component-form-button-submit-color: #ffffff;
+  --halo-comment-widget-component-form-button-login-bg-color: var(--surface-subtle);
+  --halo-comment-widget-component-form-button-login-bg-color-hover: var(--surface-card);
+  --halo-comment-widget-component-comment-item-action-color: var(--text-muted);
+  --halo-comment-widget-component-comment-item-action-color-hover: var(--theme-color);
+  --halo-comment-widget-component-pagination-button-bg-color-active: var(--theme-color);
 }
 
 .video-container {
