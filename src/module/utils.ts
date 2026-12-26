@@ -1,6 +1,55 @@
 import { documentFunction, sakura } from "../main";
 
 export class Utils {
+  private runtimeInterval?: number;
+
+  /**
+   * 实时更新页脚站点运行时间
+   */
+  @documentFunction(false)
+  public registerSiteRuntime() {
+    const runtimeElements = Array.from(
+      document.querySelectorAll<HTMLElement>(".footer-runtime-value[data-launch-date]")
+    );
+    if (runtimeElements.length === 0) {
+      return;
+    }
+
+    const parseLaunchTimestamp = (raw: string): number | null => {
+      const normalized = raw.trim().replace(" ", "T");
+      const timestamp = Date.parse(normalized);
+      return Number.isFinite(timestamp) ? timestamp : null;
+    };
+
+    const renderRuntime = () => {
+      const now = Date.now();
+      runtimeElements.forEach((element) => {
+        const launchTs = parseLaunchTimestamp(element.dataset.launchDate || "");
+        if (launchTs === null) {
+          return;
+        }
+        const diffSec = Math.max(0, Math.floor((now - launchTs) / 1000));
+        const days = Math.floor(diffSec / 86400);
+        const hours = Math.floor((diffSec % 86400) / 3600);
+        const minutes = Math.floor((diffSec % 3600) / 60);
+        const seconds = diffSec % 60;
+
+        const dText = sakura.translate("common.days", `${days} 天`, { count: days });
+        const hText = sakura.translate("common.hours", `${hours} 小时`, { count: hours });
+        const mText = sakura.translate("common.minutes", `${minutes} 分钟`, { count: minutes });
+        const sText = sakura.translate("common.seconds", `${seconds} 秒`, { count: seconds });
+        element.textContent = `${dText} ${hText} ${mText} ${sText}`;
+      });
+    };
+
+    renderRuntime();
+    window.addEventListener("sakura:i18n", renderRuntime);
+    if (this.runtimeInterval !== undefined) {
+      window.clearInterval(this.runtimeInterval);
+    }
+    this.runtimeInterval = window.setInterval(renderRuntime, 1000);
+  }
+
   /**
    * 按需加载 header 头部动画 css
    */
