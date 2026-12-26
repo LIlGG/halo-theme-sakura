@@ -84,8 +84,11 @@
     "categories": {
       "title": "分類",
       "item_title": "分類：{{ title }}",
-      "radar_title": "$t(page.categories.title) レーダーチャート",
-      "radar_series_title": "$t(page.categories.title) 数量"
+      "radar_title": "$t(page.categories.title) 分布",
+      "radar_series_title": "$t(page.categories.title) 数量",
+      "view_radar": "レーダー",
+      "view_bars": "棒グラフ",
+      "posts_unit": "記事"
     },
     "photos": {
       "title": "ギャラリー",

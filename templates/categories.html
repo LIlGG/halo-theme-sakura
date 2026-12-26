@@ -37,11 +37,38 @@
     </div>
     <th:block th:if="${theme.config.tagAndCategory.category_radar}">
       <div class="card-container category-show">
-        <div class="card">
-          <div id="category-echarts"></div>
-          <script type="text/javascript" th:inline="javascript">
-            const categories = /*[[${categoryFinder.listAll()}]]*/
-            const categoryRadar = categories.reduce((acc,curr)=> (acc[curr.spec.displayName]=curr.postCount,acc),{});
+        <div class="card category-viz-card">
+          <div class="category-viz-header">
+            <h2 class="category-viz-title" data-i18n="page.categories.radar_title">文章分类分布</h2>
+            <div class="category-viz-switch" role="tablist" aria-label="chart view" hidden>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="category-viz-tab is-active"
+                data-view="radar"
+                data-i18n="page.categories.view_radar"
+              >雷达图</button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="category-viz-tab"
+                data-view="bars"
+                data-i18n="page.categories.view_bars"
+              >分布条</button>
+            </div>
+          </div>
+          <div id="category-echarts" class="category-viz-body"></div>
+          <script data-pjax type="text/javascript" th:inline="javascript">
+            (function () {
+              const list = /*[[${categoryFinder.listAll()}]]*/ [];
+              window.categoryChartData = list.map((item) => ({
+                name: item.spec.displayName,
+                count: Number(item.postCount || 0),
+                link: item.status?.permalink || "",
+              }));
+            })();
           </script>
         </div>
       </div>
