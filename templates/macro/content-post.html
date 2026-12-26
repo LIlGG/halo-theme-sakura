@@ -47,12 +47,17 @@
         th:if="${not #arrays.isEmpty(theme.config.post.reward)}"
         class="single-reward"
       >
-        <div class="reward-open">
-          <span data-i18n="post.reward"></span>
-          <div class="reward-main">
+        <div class="reward-wrapper">
+          <button type="button" class="reward-open" aria-expanded="false" aria-haspopup="true">
+            <span class="iconify" data-icon="solar:cup-hot-bold" aria-hidden="true"></span>
+            <span data-i18n="post.reward_button">赞赏支持</span>
+          </button>
+          <div class="reward-main" role="dialog" aria-label="reward">
             <ul class="reward-row">
               <li th:each="item : ${theme.config.post.reward}">
-                <img th:src="${item.code}" alt="reword" width="325" height="325"/>
+                <div class="reward-qr-frame">
+                  <img th:src="${item.code}" th:alt="${item.label ?: 'reward'}" width="160" height="160" loading="lazy" />
+                </div>
                 <span class="reward-name" th:text="${item.label}"></span>
               </li>
             </ul>

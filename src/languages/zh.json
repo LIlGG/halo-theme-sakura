@@ -24,6 +24,7 @@
     "next": "Next Post",
     "visits": "{{ visit }} 次阅读",
     "reward": "赏",
+    "reward_button": "赞赏支持",
     "license": "知识共享署名-非商业性使用-相同方式共享 4.0 国际 (CC BY-NC-SA 4.0)",
     "copyright_template_html": {
       "info": "# 商业转载请联系作者获得授权，非商业转载请注明出处。<br>",

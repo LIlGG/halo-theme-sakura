@@ -24,6 +24,7 @@
     "next": "Next Post",
     "visits": "{{ visit }} Views",
     "reward": "$",
+    "reward_button": "Support Author",
     "license": "Attribution-NonCommercial-ShareAlike 4.0 International",
     "copyright_template_html": {
       "info": "# For commercial use, please contact the author for permission. For non-commercial use, please indicate the source.<br>",
