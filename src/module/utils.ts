@@ -16,7 +16,24 @@ export class Utils {
     }
 
     const parseLaunchTimestamp = (raw: string): number | null => {
-      const normalized = raw.trim().replace(" ", "T");
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        return null;
+      }
+      // 按本地时区解析纯日期（YYYY-MM-DD / YYYY/MM/DD），避免 Date.parse 按 UTC 解析产生时区偏差
+      const dateOnlyMatch = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(trimmed);
+      if (dateOnlyMatch) {
+        const year = Number(dateOnlyMatch[1]);
+        const month = Number(dateOnlyMatch[2]);
+        const day = Number(dateOnlyMatch[3]);
+        const localDate = new Date(year, month - 1, day, 0, 0, 0, 0);
+        const isExactDate =
+          localDate.getFullYear() === year &&
+          localDate.getMonth() === month - 1 &&
+          localDate.getDate() === day;
+        return isExactDate ? localDate.getTime() : null;
+      }
+      const normalized = trimmed.replace(/\s+/, "T");
       const timestamp = Date.parse(normalized);
       return Number.isFinite(timestamp) ? timestamp : null;
     };
@@ -26,6 +43,10 @@ export class Utils {
       runtimeElements.forEach((element) => {
         const launchTs = parseLaunchTimestamp(element.dataset.launchDate || "");
         if (launchTs === null) {
+          const row = element.closest<HTMLElement>(".footer-runtime-row");
+          if (row) {
+            row.hidden = true;
+          }
           return;
         }
         const diffSec = Math.max(0, Math.floor((now - launchTs) / 1000));
@@ -43,7 +64,10 @@ export class Utils {
     };
 
     renderRuntime();
-    window.addEventListener("sakura:i18n", renderRuntime);
+    // sakura:i18n 在定义 sakura.$t 前派发，延后至微任务确保能读取已挂载的 $t
+    window.addEventListener("sakura:i18n", () => {
+      queueMicrotask(renderRuntime);
+    });
     if (this.runtimeInterval !== undefined) {
       window.clearInterval(this.runtimeInterval);
     }
