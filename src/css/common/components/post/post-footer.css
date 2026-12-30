@@ -56,6 +56,7 @@
       top: 100%;
       transform: translateX(-50%) translateY(6px);
       padding-top: 0.85rem;
+      max-width: calc(100vw - 2rem);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -69,12 +70,15 @@
       border: 1px solid var(--language-card-border, rgba(0, 0, 0, 0.08));
       box-shadow: var(--language-card-shadow, 0 14px 36px -12px rgba(0, 0, 0, 0.25));
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 1rem;
       border-radius: 12px;
       cursor: auto;
       padding: 1rem 1.1rem;
       position: relative;
+      box-sizing: border-box;
+      width: max-content;
       max-width: calc(100vw - 2rem);
 
       &::before {

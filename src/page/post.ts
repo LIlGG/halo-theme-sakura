@@ -30,47 +30,84 @@ export default class Post {
     });
   }
 
+  private rewardEvents?: AbortController;
+
+  /**
+   * 清理赞赏弹层的全局事件监听
+   */
+  private cleanupRewardEvents() {
+    if (this.rewardEvents) {
+      this.rewardEvents.abort();
+      this.rewardEvents = undefined;
+    }
+  }
+
   /**
    * 注册文章赞赏按钮交互（支持点击展开、点击外部与 Esc 关闭）
    */
   @documentFunction()
   public autoCalculateSubmenuPosition() {
+    this.cleanupRewardEvents();
+
     const reward = sakura.getThemeConfig("post", "reward", Array<ThemeConfig>);
     if (!reward || reward.length === 0) {
       return;
     }
     const wrapper = document.querySelector<HTMLElement>(".single-reward .reward-wrapper");
     const trigger = wrapper?.querySelector<HTMLButtonElement>(".reward-open");
-    if (!wrapper || !trigger || wrapper.dataset.rewardBound === "true") {
+    if (!wrapper || !trigger) {
       return;
     }
-    wrapper.dataset.rewardBound = "true";
+
+    const events = new AbortController();
+    this.rewardEvents = events;
+    const listenerOptions = { signal: events.signal };
 
     const setOpen = (open: boolean) => {
       wrapper.classList.toggle("is-open", open);
       trigger.setAttribute("aria-expanded", String(open));
     };
 
-    trigger.addEventListener("click", (event) => {
-      event.stopPropagation();
-      setOpen(!wrapper.classList.contains("is-open"));
-    });
+    trigger.addEventListener(
+      "click",
+      (event) => {
+        event.stopPropagation();
+        setOpen(!wrapper.classList.contains("is-open"));
+      },
+      listenerOptions
+    );
 
-    document.addEventListener("click", (event) => {
-      if (!wrapper.classList.contains("is-open")) {
-        return;
-      }
-      if (event.target instanceof Node && wrapper.contains(event.target)) {
-        return;
-      }
-      setOpen(false);
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && wrapper.classList.contains("is-open")) {
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (!wrapper.classList.contains("is-open")) {
+          return;
+        }
+        if (event.target instanceof Node && wrapper.contains(event.target)) {
+          return;
+        }
         setOpen(false);
-      }
-    });
+      },
+      listenerOptions
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" && wrapper.classList.contains("is-open")) {
+          setOpen(false);
+        }
+      },
+      listenerOptions
+    );
+
+    window.addEventListener(
+      "pjax:send",
+      () => {
+        this.cleanupRewardEvents();
+      },
+      { once: true, signal: events.signal }
+    );
   }
 
   /**
