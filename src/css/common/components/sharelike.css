@@ -161,6 +161,8 @@
       position: absolute;
       right: 0;
       bottom: calc(100% + 10px);
+      max-width: calc(100vw - 2rem);
+      box-sizing: border-box;
       border-radius: 999px;
       background: var(--language-card-bg, var(--widget-background-color));
       border: 1px solid var(--language-card-border, rgba(0, 0, 0, 0.1));
@@ -171,6 +173,16 @@
       transform: translateY(6px);
       transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
       z-index: 25;
+
+      &.align-left {
+        left: 0;
+        right: auto;
+      }
+
+      @mixin screens-md {
+        left: 0;
+        right: auto;
+      }
 
       & li {
         margin: 0;

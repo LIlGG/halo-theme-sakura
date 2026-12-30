@@ -2,7 +2,9 @@
 <th:block th:fragment="sharelike(post)">
   <div
     class="post-interact-bar"
-    th:with="fullPostUrl = ${#strings.startsWith(post.status.permalink, 'http') ? post.status.permalink : (#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) + post.status.permalink : site.url + post.status.permalink)}"
+    th:with="siteBaseUrl = ${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},
+      fullPostUrl = ${#strings.startsWith(post.status.permalink, 'http') ? post.status.permalink : siteBaseUrl + post.status.permalink},
+      fullPostCover = ${#strings.isEmpty(post.spec.cover) ? '' : (#strings.startsWith(post.spec.cover, 'http') ? post.spec.cover : siteBaseUrl + post.spec.cover)}"
   >
     <button
       type="button"
@@ -68,7 +70,7 @@
           <ul class="social-share-popover">
             <li>
               <a
-                th:href="@{https://service.weibo.com/share/share.php?url={url}&appkey=&title={title}|{author}&pic={pic}(url=${fullPostUrl},title=${post.spec.title},author=${post.owner.displayName},pic=${post.spec.cover})}"
+                th:href="@{https://service.weibo.com/share/share.php?url={url}&appkey=&title={title}|{author}&pic={pic}(url=${fullPostUrl},title=${post.spec.title},author=${post.owner.displayName},pic=${fullPostCover})}"
                 onclick="window.open(this.href, 'weibo-share', 'width=490,height=700');return false;"
                 class="s-weibo"
                 data-i18n="[title]share.weibo"
@@ -79,7 +81,7 @@
             </li>
             <li>
               <a
-                th:href="@{https://connect.qq.com/widget/shareqq/index.html?url={url}&title={title}|{author}&source={title}|{author}&desc={desc}&pics={pics}&summary={summary}(url=${fullPostUrl},title=${post.spec.title},author=${post.owner.displayName},desc=${post.status.excerpt},pics=${post.spec.cover},summary=${post.status.excerpt})}"
+                th:href="@{https://connect.qq.com/widget/shareqq/index.html?url={url}&title={title}|{author}&source={title}|{author}&desc={desc}&pics={pics}&summary={summary}(url=${fullPostUrl},title=${post.spec.title},author=${post.owner.displayName},desc=${post.status.excerpt},pics=${fullPostCover},summary=${post.status.excerpt})}"
                 onclick="window.open(this.href, 'qq-share', 'width=730,height=500');return false;"
                 class="s-qq"
                 data-i18n="[title]share.qq"
@@ -101,7 +103,7 @@
             </li>
             <li>
               <a
-                th:href="@{https://www.douban.com/share/service?href={href}&name={name}|{author}&text={text}&image={image}(href=${fullPostUrl},name=${post.spec.title},author=${post.owner.displayName},text=${post.status.excerpt},image=${post.spec.cover})}"
+                th:href="@{https://www.douban.com/share/service?href={href}&name={name}|{author}&text={text}&image={image}(href=${fullPostUrl},name=${post.spec.title},author=${post.owner.displayName},text=${post.status.excerpt},image=${fullPostCover})}"
                 onclick="window.open(this.href, 'douban-share', 'width=490,height=600');return false;"
                 class="s-douban"
                 data-i18n="[title]share.douban"
