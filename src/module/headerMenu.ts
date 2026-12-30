@@ -45,7 +45,9 @@ class DesktopHeaderMenu {
   }
 
   private syncHorizontalOverflow() {
+    const navbar = this.menuRoot.parentElement;
     this.menuRoot.classList.remove("is-overflowing", "has-scroll-left", "has-scroll-right");
+    navbar?.classList.remove("is-overflowing", "has-scroll-left", "has-scroll-right");
     if (this.mobileQuery.matches) {
       return;
     }
@@ -54,11 +56,14 @@ class DesktopHeaderMenu {
       return;
     }
     this.menuRoot.classList.add("is-overflowing");
+    navbar?.classList.add("is-overflowing");
     if (this.menuRoot.scrollLeft > 2) {
       this.menuRoot.classList.add("has-scroll-left");
+      navbar?.classList.add("has-scroll-left");
     }
     if (this.menuRoot.scrollLeft < maxScrollLeft - 2) {
       this.menuRoot.classList.add("has-scroll-right");
+      navbar?.classList.add("has-scroll-right");
     }
   }
 
