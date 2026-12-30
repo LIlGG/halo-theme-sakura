@@ -35,8 +35,8 @@
 
   & h3 {
     padding-bottom: 0.5em;
-    border-bottom: 1px dashed #ddd;
-    color: #7d7d7d;
+    border-bottom: 1px dashed var(--border-dashed);
+    color: var(--entry-content-heading-color);
 
     &::after {
       content: "#";
@@ -129,7 +129,7 @@
       content: "...";
       display: inline-block;
       margin-left: 0.6em;
-      color: rgba(0, 0, 0, 0.8);
+      color: var(--hr-dots-color);
       position: relative;
       top: -1.875em;
       font-size: 1.75em;
@@ -138,18 +138,18 @@
   }
 
   & code:not(.hljs) {
-    background: #fefac7;
-    color: #e67474;
+    background: var(--inline-code-bg);
+    color: var(--inline-code-color);
     word-break: break-word;
     font-family: Source Code Pro, monospace;
-    padding: 2px;
+    padding: 2px 5px;
     text-shadow: none;
     border-radius: 5px;
   }
 
   & > ol,
   & > ul {
-    border: 1px dashed #ddd;
+    border: 1px dashed var(--border-dashed);
   }
 
   & ol,
@@ -232,21 +232,21 @@
       vertical-align: text-top;
 
       & th {
-        background-color: rgba(0, 0, 0, 0.1);
+        background-color: var(--table-header-bg);
       }
 
       & tr {
         word-break: keep-all;
 
         &:nth-child(2n) {
-          background-color: var(--background-color);
+          background-color: var(--surface-subtle);
         }
       }
 
       & td,
       & th {
         padding: 0.5em 1em;
-        border: 1px solid #ddd;
+        border: 1px solid var(--table-border);
         line-height: 1.5;
         font-size: 0.9em;
       }
@@ -256,7 +256,7 @@
           transition: all 0.28s ease;
 
           &:hover {
-            background-color: rgba(0, 0, 0, 0.2);
+            background-color: var(--table-hover-bg);
           }
         }
       }
