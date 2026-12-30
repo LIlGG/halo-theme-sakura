@@ -4,7 +4,7 @@
   th:replace="~{module/layout :: layout(_title = ~{::title}, _header = ~{::header}, _content = ~{::content})}"
 >
   <th:block th:fragment="title">
-    <th:block data-i18n="notfound.title" th:i18n-options="|{title: '${site.title}'}|"></th:block>
+    <th:block th:text="|404 - ${site.title}|"></th:block>
   </th:block>
 
   <th:block th:fragment="content">
