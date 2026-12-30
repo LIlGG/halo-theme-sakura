@@ -79,6 +79,7 @@ export default class Index {
   private videoPlayer: any = undefined;
   private videoResetTimer?: number;
   private videoLoading = false;
+  private videoEvents?: AbortController;
 
   /**
    * 销毁当前背景视频实例并清理定时器
@@ -100,16 +101,31 @@ export default class Index {
   }
 
   /**
+   * 清理当前页面绑定的背景视频事件监听器
+   */
+  private unbindBackgroundVideoEvents() {
+    if (this.videoEvents) {
+      this.videoEvents.abort();
+      this.videoEvents = undefined;
+    }
+  }
+
+  /**
    * 注册背景视频功能
    */
   @documentFunction()
   public registerBackgroundVideo() {
+    this.unbindBackgroundVideoEvents();
     this.disposeBackgroundVideo();
 
     const videoContainerElement = document.querySelector<HTMLElement>(".video-container");
     if (!videoContainerElement) {
       return;
     }
+
+    const events = new AbortController();
+    this.videoEvents = events;
+    const listenerOptions = { signal: events.signal };
 
     const ensureVideoElement = (): HTMLVideoElement => {
       const existingVideo = videoContainerElement.querySelector<HTMLVideoElement>("video");
@@ -153,6 +169,16 @@ export default class Index {
       }
     };
 
+    const safePlay = (player: any) => {
+      try {
+        Promise.resolve(player.play()).catch((error) => {
+          console.error(error);
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
     const resetPlayer = () => {
       setPlayingUi(false);
       setStatus(undefined, false);
@@ -161,110 +187,123 @@ export default class Index {
     };
 
     const showFailureStatus = (key: string, fallback: string) => {
+      this.disposeBackgroundVideo();
+      setPlayingUi(false);
+      ensureVideoElement();
       setStatus(sakura.translate(key, fallback), true);
-      if (this.videoResetTimer !== undefined) {
-        window.clearTimeout(this.videoResetTimer);
-      }
       this.videoResetTimer = window.setTimeout(() => {
         this.videoResetTimer = undefined;
-        resetPlayer();
+        setStatus(undefined, false);
       }, 2000);
     };
 
     window.addEventListener(
       "pjax:send",
       () => {
+        this.unbindBackgroundVideoEvents();
         this.disposeBackgroundVideo();
       },
-      { once: true }
+      { once: true, signal: events.signal }
     );
 
-    videoPlayButtonElement?.addEventListener("click", () => {
-      if (this.videoLoading) {
-        return;
-      }
+    videoPlayButtonElement?.addEventListener(
+      "click",
+      () => {
+        if (this.videoLoading) {
+          return;
+        }
+        if (this.videoResetTimer !== undefined) {
+          window.clearTimeout(this.videoResetTimer);
+          this.videoResetTimer = undefined;
+        }
 
-      const videoUrl = sakura.getThemeConfig("mainScreen", "bgvideo_url", String)?.toString().trim();
-      if (!videoUrl) {
-        showFailureStatus("home.video.loading_error", "视频载入失败");
-        return;
-      }
-
-      if (this.videoPlayer) {
-        setStatus(undefined, false);
-        this.videoPlayer.play();
-        return;
-      }
-
-      this.videoLoading = true;
-      setStatus(sakura.translate("home.video.loading", "正在载入视频 ..."), true);
-      import("video.js")
-        .then((module: any) => {
-          this.videoLoading = false;
-          if (!videoContainerElement.isConnected) {
-            return;
-          }
-
-          const videoElement = ensureVideoElement();
-          const player = module.default(videoElement, {
-            controls: false,
-            controlsBar: false,
-            children: ["MediaLoader"],
-            autoplay: false,
-            preload: "auto",
-            muted: false,
-            loop: false,
-            sources: [
-              {
-                src: videoUrl,
-              },
-            ],
-          });
-          this.videoPlayer = player;
-
-          player.on("loadeddata", () => {
-            setStatus(undefined, false);
-            setPlayingUi(true);
-            player.play();
-          });
-
-          player.on("play", () => {
-            setStatus(undefined, false);
-            setPlayingUi(true);
-          });
-
-          player.on("pause", () => {
-            setStatus(sakura.translate("home.video.statu_pause", "已暂停 ..."), true);
-            setPlayingUi(false);
-          });
-
-          player.on("waiting", () => {
-            setStatus(sakura.translate("home.video.statu_waiting", "加载中 ..."), true);
-          });
-
-          player.on("canplay", () => {
-            setStatus(undefined, false);
-          });
-
-          player.on("error", () => {
-            showFailureStatus("home.video.statu_error", "视频播放错误");
-          });
-
-          player.on("ended", () => {
-            resetPlayer();
-          });
-        })
-        .catch((error) => {
-          this.videoLoading = false;
-          console.error(error);
+        const videoUrl = sakura.getThemeConfig("mainScreen", "bgvideo_url", String)?.toString().trim();
+        if (!videoUrl) {
           showFailureStatus("home.video.loading_error", "视频载入失败");
-        });
-    });
+          return;
+        }
 
-    videoPauseButtonElement?.addEventListener("click", () => {
-      if (this.videoPlayer) {
-        this.videoPlayer.pause();
-      }
-    });
+        if (this.videoPlayer) {
+          setStatus(undefined, false);
+          safePlay(this.videoPlayer);
+          return;
+        }
+
+        this.videoLoading = true;
+        setStatus(sakura.translate("home.video.loading", "正在载入视频 ..."), true);
+        import("video.js")
+          .then((module: any) => {
+            this.videoLoading = false;
+            if (!videoContainerElement.isConnected || events.signal.aborted) {
+              return;
+            }
+
+            const videoElement = ensureVideoElement();
+            const player = module.default(videoElement, {
+              controls: false,
+              controlsBar: false,
+              children: ["MediaLoader"],
+              autoplay: false,
+              preload: "auto",
+              muted: false,
+              loop: false,
+              sources: [
+                {
+                  src: videoUrl,
+                },
+              ],
+            });
+            this.videoPlayer = player;
+
+            player.on("loadeddata", () => {
+              setStatus(undefined, false);
+              setPlayingUi(true);
+              safePlay(player);
+            });
+
+            player.on("play", () => {
+              setStatus(undefined, false);
+              setPlayingUi(true);
+            });
+
+            player.on("pause", () => {
+              setStatus(sakura.translate("home.video.statu_pause", "已暂停 ..."), true);
+              setPlayingUi(false);
+            });
+
+            player.on("waiting", () => {
+              setStatus(sakura.translate("home.video.statu_waiting", "加载中 ..."), true);
+            });
+
+            player.on("canplay", () => {
+              setStatus(undefined, false);
+            });
+
+            player.on("error", () => {
+              showFailureStatus("home.video.statu_error", "视频播放错误");
+            });
+
+            player.on("ended", () => {
+              resetPlayer();
+            });
+          })
+          .catch((error) => {
+            this.videoLoading = false;
+            console.error(error);
+            showFailureStatus("home.video.loading_error", "视频载入失败");
+          });
+      },
+      listenerOptions
+    );
+
+    videoPauseButtonElement?.addEventListener(
+      "click",
+      () => {
+        if (this.videoPlayer) {
+          this.videoPlayer.pause();
+        }
+      },
+      listenerOptions
+    );
   }
 }
