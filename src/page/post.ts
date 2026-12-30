@@ -43,7 +43,7 @@ export default class Post {
   }
 
   /**
-   * 注册文章赞赏按钮交互（支持点击展开、点击外部与 Esc 关闭）
+   * 注册文章赞赏按钮交互（支持点击原地展开/收起与 Esc 关闭）
    */
   @documentFunction()
   public autoCalculateSubmenuPosition() {
@@ -55,6 +55,7 @@ export default class Post {
     }
     const wrapper = document.querySelector<HTMLElement>(".single-reward .reward-wrapper");
     const trigger = wrapper?.querySelector<HTMLButtonElement>(".reward-open");
+    const drawer = wrapper?.querySelector<HTMLElement>(".reward-main");
     if (!wrapper || !trigger) {
       return;
     }
@@ -66,27 +67,16 @@ export default class Post {
     const setOpen = (open: boolean) => {
       wrapper.classList.toggle("is-open", open);
       trigger.setAttribute("aria-expanded", String(open));
+      if (drawer) {
+        drawer.setAttribute("aria-hidden", String(!open));
+        drawer.inert = !open;
+      }
     };
 
     trigger.addEventListener(
       "click",
-      (event) => {
-        event.stopPropagation();
+      () => {
         setOpen(!wrapper.classList.contains("is-open"));
-      },
-      listenerOptions
-    );
-
-    document.addEventListener(
-      "click",
-      (event) => {
-        if (!wrapper.classList.contains("is-open")) {
-          return;
-        }
-        if (event.target instanceof Node && wrapper.contains(event.target)) {
-          return;
-        }
-        setOpen(false);
       },
       listenerOptions
     );
@@ -95,7 +85,12 @@ export default class Post {
       "keydown",
       (event) => {
         if (event.key === "Escape" && wrapper.classList.contains("is-open")) {
+          const hadFocusInside =
+            document.activeElement instanceof Node && wrapper.contains(document.activeElement);
           setOpen(false);
+          if (hadFocusInside) {
+            trigger.focus();
+          }
         }
       },
       listenerOptions

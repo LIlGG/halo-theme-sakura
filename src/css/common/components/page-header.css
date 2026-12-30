@@ -32,9 +32,10 @@
         right: 0;
         background: linear-gradient(
           to top,
-          rgba(0, 0, 0, 0.68) 0%,
-          rgba(0, 0, 0, 0.24) 55%,
-          rgba(0, 0, 0, 0.1) 100%
+          rgba(0, 0, 0, 0.48) 0%,
+          rgba(0, 0, 0, 0.28) 22%,
+          rgba(0, 0, 0, 0.08) 46%,
+          rgba(0, 0, 0, 0) 68%
         );
         z-index: 1;
       }
