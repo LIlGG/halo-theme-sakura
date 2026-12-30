@@ -247,6 +247,9 @@ acronym {
 mark,
 ins {
   background: var(--inline-code-bg);
+  color: var(--mark-color);
+  padding: 0 3px;
+  border-radius: 3px;
   text-decoration: none;
 }
 

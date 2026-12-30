@@ -51,6 +51,7 @@
   --text-muted: #767a82;
   --inline-code-bg: #fefac7;
   --inline-code-color: #e67474;
+  --mark-color: var(--text-primary);
   --blockquote-bg: rgba(0, 0, 0, 0.025);
   --blockquote-color: #57606a;
   --blockquote-border: #c6cbd1;
@@ -138,6 +139,7 @@
   --text-muted: #9aa5b1;
   --inline-code-bg: rgba(254, 150, 0, 0.16);
   --inline-code-color: #ffb86c;
+  --mark-color: #ffe3b8;
   --blockquote-bg: rgba(255, 255, 255, 0.04);
   --blockquote-color: #b4bec9;
   --blockquote-border: rgba(255, 255, 255, 0.24);
@@ -193,7 +195,7 @@
   --language-row-hover: rgba(255, 255, 255, 0.08);
   --language-muted: var(--text-muted);
 
-  /* 全局 Halo 评论组件深色模式语义映射 */
+  /* 全局 Halo 评论组件 2.x 深色模式语义映射（向后兼容） */
   --halo-comment-widget-base-color: var(--text-primary);
   --halo-comment-widget-base-info-color: var(--text-muted);
   --halo-comment-widget-base-border-radius: 8px;
@@ -208,6 +210,21 @@
   --halo-comment-widget-component-comment-item-action-color: var(--text-muted);
   --halo-comment-widget-component-comment-item-action-color-hover: var(--theme-color);
   --halo-comment-widget-component-pagination-button-bg-color-active: var(--theme-color);
+}
+
+/* Halo 评论组件 3.x 深色模式令牌映射（权重高于组件默认 .dark） */
+body.dark,
+body.dark .comment {
+  --halo-cw-base-rounded: 8px;
+  --halo-cw-primary-1-color: var(--theme-color);
+  --halo-cw-primary-2-color: color-mix(in srgb, var(--theme-color) 86%, #000);
+  --halo-cw-primary-3-color: color-mix(in srgb, var(--theme-color) 72%, #000);
+  --halo-cw-text-1-color: var(--text-primary);
+  --halo-cw-text-2-color: var(--text-secondary);
+  --halo-cw-text-3-color: var(--text-muted);
+  --halo-cw-muted-1-color: #48515c;
+  --halo-cw-muted-2-color: var(--surface-subtle);
+  --halo-cw-muted-3-color: var(--surface-card);
 }
 
 .video-container {
