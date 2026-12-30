@@ -179,6 +179,34 @@ export default class Categories {
     };
 
     // Vertices & labels
+    const bindInteractiveNavigation = (element: SVGElement, item: CategoryDatum, vx: number, vy: number) => {
+      element.addEventListener("pointerenter", () => showTooltip(item, vx, vy));
+      element.addEventListener("pointerleave", hideTooltip);
+      element.addEventListener("focus", () => showTooltip(item, vx, vy));
+      element.addEventListener("blur", hideTooltip);
+      if (!item.link) {
+        return;
+      }
+      element.style.cursor = "pointer";
+      element.setAttribute("tabindex", "0");
+      element.setAttribute("role", "link");
+      element.setAttribute("aria-label", `${item.name} · ${item.count} ${postsUnit}`);
+      const navigate = () => {
+        if (sakura.$pjax) {
+          sakura.$pjax.loadUrl(item.link);
+        } else {
+          window.location.href = item.link;
+        }
+      };
+      element.addEventListener("click", navigate);
+      element.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          navigate();
+        }
+      });
+    };
+
     data.forEach((item, i) => {
       const a = angleFor(i);
       const vr = (maxRadius * item.count) / scaleMax;
@@ -190,18 +218,7 @@ export default class Categories {
       dot.setAttribute("cy", vy.toFixed(1));
       dot.setAttribute("r", "4.5");
       dot.setAttribute("class", "radar-data-dot");
-      dot.addEventListener("pointerenter", () => showTooltip(item, vx, vy));
-      dot.addEventListener("pointerleave", hideTooltip);
-      if (item.link) {
-        dot.style.cursor = "pointer";
-        dot.addEventListener("click", () => {
-          if (sakura.$pjax) {
-            sakura.$pjax.loadUrl(item.link);
-          } else {
-            window.location.href = item.link;
-          }
-        });
-      }
+      bindInteractiveNavigation(dot, item, vx, vy);
       svg.appendChild(dot);
 
       const lr = maxRadius + 24;
@@ -221,18 +238,7 @@ export default class Categories {
       label.setAttribute("text-anchor", anchor);
       label.setAttribute("class", "radar-axis-label");
       label.textContent = item.name.length > 10 ? `${item.name.slice(0, 9)}…` : item.name;
-      label.addEventListener("pointerenter", () => showTooltip(item, vx, vy));
-      label.addEventListener("pointerleave", hideTooltip);
-      if (item.link) {
-        label.style.cursor = "pointer";
-        label.addEventListener("click", () => {
-          if (sakura.$pjax) {
-            sakura.$pjax.loadUrl(item.link);
-          } else {
-            window.location.href = item.link;
-          }
-        });
-      }
+      bindInteractiveNavigation(label, item, vx, vy);
       svg.appendChild(label);
     });
 
