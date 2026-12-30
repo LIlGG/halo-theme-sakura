@@ -222,6 +222,12 @@
   "theme": {
     "change_button_text": "テーマ切り替え | SCHEME TOOL"
   },
+  "footer": {
+    "runtime_prefix": "そっと運営を続けて",
+    "stats_posts": "記事",
+    "stats_comments": "コメント",
+    "stats_visits": "訪問"
+  },
   "language": {
     "switch": "言語を切り替え"
   },

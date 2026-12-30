@@ -222,6 +222,12 @@
   "theme": {
     "change_button_text": "切换主题 | SCHEME TOOL"
   },
+  "footer": {
+    "runtime_prefix": "本站已悄悄运行",
+    "stats_posts": "文章",
+    "stats_comments": "评论",
+    "stats_visits": "访问"
+  },
   "language": {
     "switch": "切换语言"
   },

@@ -1,6 +1,83 @@
 import { documentFunction, sakura, type ThemeConfig } from "../main";
 
 export class Utils {
+  private runtimeInterval?: number;
+
+  /**
+   * 实时更新页脚站点运行时间
+   */
+  @documentFunction(false)
+  public registerSiteRuntime() {
+    const runtimeElements = Array.from(
+      document.querySelectorAll<HTMLElement>(".footer-runtime-value[data-launch-date]")
+    );
+    if (runtimeElements.length === 0) {
+      return;
+    }
+
+    const parseLaunchTimestamp = (raw: string): number | null => {
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        return null;
+      }
+      // 按本地时区解析纯日期（YYYY-MM-DD / YYYY/MM/DD），避免 Date.parse 按 UTC 解析产生时区偏差
+      const dateOnlyMatch = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(trimmed);
+      if (dateOnlyMatch) {
+        const year = Number(dateOnlyMatch[1]);
+        const month = Number(dateOnlyMatch[2]);
+        const day = Number(dateOnlyMatch[3]);
+        const localDate = new Date(year, month - 1, day, 0, 0, 0, 0);
+        const isExactDate =
+          localDate.getFullYear() === year &&
+          localDate.getMonth() === month - 1 &&
+          localDate.getDate() === day;
+        return isExactDate ? localDate.getTime() : null;
+      }
+      const normalized = trimmed.replace(/\s+/, "T");
+      const timestamp = Date.parse(normalized);
+      return Number.isFinite(timestamp) ? timestamp : null;
+    };
+
+    const renderRuntime = () => {
+      const now = Date.now();
+      runtimeElements.forEach((element) => {
+        const launchTs = parseLaunchTimestamp(element.dataset.launchDate || "");
+        if (launchTs === null) {
+          const row = element.closest<HTMLElement>(".footer-runtime-row");
+          if (row) {
+            row.hidden = true;
+          }
+          const band = element.closest<HTMLElement>(".footer-status-band");
+          if (band && !band.querySelector(".footer-stats-row")) {
+            band.hidden = true;
+          }
+          return;
+        }
+        const diffSec = Math.max(0, Math.floor((now - launchTs) / 1000));
+        const days = Math.floor(diffSec / 86400);
+        const hours = Math.floor((diffSec % 86400) / 3600);
+        const minutes = Math.floor((diffSec % 3600) / 60);
+        const seconds = diffSec % 60;
+
+        const dText = sakura.translate("common.days", `${days} 天`, { count: days });
+        const hText = sakura.translate("common.hours", `${hours} 小时`, { count: hours });
+        const mText = sakura.translate("common.minutes", `${minutes} 分钟`, { count: minutes });
+        const sText = sakura.translate("common.seconds", `${seconds} 秒`, { count: seconds });
+        element.textContent = `${dText} ${hText} ${mText} ${sText}`;
+      });
+    };
+
+    renderRuntime();
+    // sakura:i18n 在定义 sakura.$t 前派发，延后至微任务确保能读取已挂载的 $t
+    window.addEventListener("sakura:i18n", () => {
+      queueMicrotask(renderRuntime);
+    });
+    if (this.runtimeInterval !== undefined) {
+      window.clearInterval(this.runtimeInterval);
+    }
+    this.runtimeInterval = window.setInterval(renderRuntime, 1000);
+  }
+
   /**
    * 按需加载 header 头部动画 css
    */
