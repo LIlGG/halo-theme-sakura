@@ -91,8 +91,11 @@ export default class Post {
       }
       event.preventDefault();
       const owner = postArticleElement.getAttribute("data-owner") || "";
-      const rawUrl = postArticleElement.getAttribute("data-url") || "";
-      const url = rawUrl.startsWith("http") ? rawUrl : `${window.location.origin}${rawUrl}`;
+      const rawUrl = (postArticleElement.getAttribute("data-url") || "").trim();
+      let url = window.location.href;
+      if (rawUrl) {
+        url = rawUrl.startsWith("http") ? rawUrl : `${window.location.origin}${rawUrl}`;
+      }
       const siteName = postArticleElement.getAttribute("data-siteName") || "";
       const copyrightTemplateHtml = `
       ${sakura.translate(
@@ -110,8 +113,16 @@ export default class Post {
       })}
       <br>
       `;
-      const htmlStr = `${copyrightTemplateHtml}${selectedText.replace(/\r\n/g, "<br>")}`;
-      const textStr = `${copyrightTemplateHtml.replace(/<br>/g, "\n")}${selectedText.replace(/\r\n/g, "\n")}`;
+      const escapeHtml = (value: string): string => {
+        return value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      };
+      const htmlStr = `${copyrightTemplateHtml}${escapeHtml(selectedText).replace(/\r?\n/g, "<br>")}`;
+      const textStr = `${copyrightTemplateHtml.replace(/<br>/g, "\n")}${selectedText.replace(/\r?\n/g, "\n")}`;
       event.clipboardData.setData("text/html", htmlStr);
       event.clipboardData.setData("text/plain", textStr);
     });
