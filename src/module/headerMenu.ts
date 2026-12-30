@@ -10,6 +10,8 @@ class DesktopHeaderMenu {
   private readonly closeTimers = new Map<HTMLElement, number>();
   private readonly openItems = new Set<HTMLElement>();
   private readonly mobileQuery = window.matchMedia("(max-width: 860px)");
+  private resizeObserver?: ResizeObserver;
+  private lastPointerType = "mouse";
 
   constructor(private readonly menuRoot: HTMLElement) {}
 
@@ -28,23 +30,42 @@ class DesktopHeaderMenu {
     const options = { signal: this.events.signal };
     window.addEventListener("resize", this.handleViewportChange, options);
     window.addEventListener("scroll", this.handleWindowScroll, { ...options, passive: true });
+    this.menuRoot.addEventListener("scroll", this.handleMenuRootScroll, { ...options, passive: true });
     document.addEventListener("keydown", this.handleKeydown, options);
     document.addEventListener("pointerdown", this.handleOutsidePointer, options);
+
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.syncHorizontalOverflow();
+      });
+      this.resizeObserver.observe(this.menuRoot);
+    }
+
     this.syncHorizontalOverflow();
   }
 
   private syncHorizontalOverflow() {
-    this.menuRoot.classList.remove("is-overflowing");
+    this.menuRoot.classList.remove("is-overflowing", "has-scroll-left", "has-scroll-right");
     if (this.mobileQuery.matches) {
       return;
     }
-    if (this.menuRoot.scrollWidth > this.menuRoot.clientWidth + 1) {
-      this.menuRoot.classList.add("is-overflowing");
+    const maxScrollLeft = this.menuRoot.scrollWidth - this.menuRoot.clientWidth;
+    if (maxScrollLeft <= 1) {
+      return;
+    }
+    this.menuRoot.classList.add("is-overflowing");
+    if (this.menuRoot.scrollLeft > 2) {
+      this.menuRoot.classList.add("has-scroll-left");
+    }
+    if (this.menuRoot.scrollLeft < maxScrollLeft - 2) {
+      this.menuRoot.classList.add("has-scroll-right");
     }
   }
 
   public destroy() {
     this.events.abort();
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
     for (const timer of this.closeTimers.values()) {
       window.clearTimeout(timer);
     }
@@ -61,12 +82,22 @@ class DesktopHeaderMenu {
     return null;
   }
 
+  private getDirectTriggerLink(item: HTMLElement): HTMLAnchorElement | null {
+    for (const child of Array.from(item.children)) {
+      if (child instanceof HTMLAnchorElement) {
+        return child;
+      }
+    }
+    return null;
+  }
+
   private isTopLevelItem(item: HTMLElement): boolean {
     return item.parentElement === this.menuRoot;
   }
 
   private bindMenuItem(item: HTMLElement, submenu: HTMLElement) {
     const options = { signal: this.events.signal };
+    const triggerLink = this.getDirectTriggerLink(item);
 
     item.addEventListener(
       "pointerenter",
@@ -86,6 +117,28 @@ class DesktopHeaderMenu {
           return;
         }
         this.scheduleClose(item);
+      },
+      options
+    );
+
+    triggerLink?.addEventListener(
+      "pointerdown",
+      (event) => {
+        this.lastPointerType = event.pointerType || "mouse";
+      },
+      options
+    );
+
+    triggerLink?.addEventListener(
+      "click",
+      (event) => {
+        if (this.mobileQuery.matches || this.lastPointerType !== "touch") {
+          return;
+        }
+        if (!this.openItems.has(item)) {
+          event.preventDefault();
+          this.openItem(item);
+        }
       },
       options
     );
@@ -195,6 +248,7 @@ class DesktopHeaderMenu {
       submenu.style.removeProperty("top");
       submenu.style.removeProperty("left");
       submenu.style.removeProperty("max-height");
+      submenu.style.removeProperty("--submenu-arrow-left");
     }
     item.classList.remove("is-submenu-open");
     this.openItems.delete(item);
@@ -216,6 +270,7 @@ class DesktopHeaderMenu {
     // Reset constrained styles before measuring natural content size
     submenu.classList.remove("is-scrollable", "is-flipped");
     submenu.style.removeProperty("max-height");
+    submenu.style.removeProperty("--submenu-arrow-left");
     submenu.style.top = "0px";
     submenu.style.left = "0px";
 
@@ -225,7 +280,8 @@ class DesktopHeaderMenu {
     if (this.isTopLevelItem(item)) {
       const top = Math.max(triggerRect.bottom + 4, headerBottom + 2);
       const availableHeight = Math.max(MIN_SUBMENU_HEIGHT, viewportHeight - top - VIEWPORT_MARGIN);
-      const preferredLeft = triggerRect.left + triggerRect.width / 2 - naturalWidth / 2;
+      const triggerCenter = triggerRect.left + triggerRect.width / 2;
+      const preferredLeft = triggerCenter - naturalWidth / 2;
       const clampedLeft = Math.min(
         Math.max(VIEWPORT_MARGIN, preferredLeft),
         Math.max(VIEWPORT_MARGIN, viewportWidth - naturalWidth - VIEWPORT_MARGIN)
@@ -233,6 +289,9 @@ class DesktopHeaderMenu {
 
       submenu.style.top = `${Math.round(top)}px`;
       submenu.style.left = `${Math.round(clampedLeft)}px`;
+
+      const arrowOffset = Math.min(Math.max(16, triggerCenter - clampedLeft), Math.max(16, naturalWidth - 16));
+      submenu.style.setProperty("--submenu-arrow-left", `${Math.round(arrowOffset)}px`);
 
       if (naturalHeight > availableHeight) {
         submenu.style.maxHeight = `${Math.floor(availableHeight)}px`;
@@ -277,6 +336,37 @@ class DesktopHeaderMenu {
     submenu.style.top = `${Math.round(top)}px`;
     submenu.style.left = `${Math.round(left)}px`;
   }
+
+  private handleMenuRootScroll = () => {
+    this.syncHorizontalOverflow();
+    if (this.openItems.size === 0) {
+      return;
+    }
+    const rootRect = this.menuRoot.getBoundingClientRect();
+    for (const item of Array.from(this.openItems)) {
+      if (!this.isTopLevelItem(item)) {
+        continue;
+      }
+      const itemRect = item.getBoundingClientRect();
+      const isVisible = itemRect.right > rootRect.left + 4 && itemRect.left < rootRect.right - 4;
+      if (!isVisible) {
+        this.closeItemBranch(item);
+        continue;
+      }
+      const submenu = this.getDirectSubmenu(item);
+      if (submenu) {
+        this.positionSubmenu(item, submenu);
+      }
+      for (const nestedItem of Array.from(this.openItems)) {
+        if (nestedItem !== item && item.contains(nestedItem)) {
+          const nestedSubmenu = this.getDirectSubmenu(nestedItem);
+          if (nestedSubmenu) {
+            this.positionSubmenu(nestedItem, nestedSubmenu);
+          }
+        }
+      }
+    }
+  };
 
   private handleSubmenuScroll(parentSubmenu: HTMLElement) {
     const parentRect = parentSubmenu.getBoundingClientRect();

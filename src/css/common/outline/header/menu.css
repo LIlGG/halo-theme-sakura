@@ -43,6 +43,21 @@
       &::-webkit-scrollbar {
         display: none;
       }
+
+      &.has-scroll-right:not(.has-scroll-left) {
+        mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+      }
+
+      &.has-scroll-left:not(.has-scroll-right) {
+        mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 100%);
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 100%);
+      }
+
+      &.has-scroll-left.has-scroll-right {
+        mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+      }
     }
 
     & .menu-item {
@@ -168,7 +183,7 @@
 
         &::before {
           top: -16px;
-          left: 50%;
+          left: var(--submenu-arrow-left, 50%);
           margin-left: -8px;
           transform: none;
           border-color: transparent transparent var(--background-color) transparent;
