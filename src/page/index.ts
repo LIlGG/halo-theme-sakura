@@ -7,6 +7,101 @@ export default class Index {
     initializeFocusText();
   }
 
+  private noticeEvents?: AbortController;
+
+  /**
+   * 清理横向滚动公告绑定的全局监听
+   */
+  private cleanupNoticeMarquee() {
+    if (this.noticeEvents) {
+      this.noticeEvents.abort();
+      this.noticeEvents = undefined;
+    }
+  }
+
+  /**
+   * 注册首页横向滚动公告栏
+   */
+  @documentFunction()
+  public registerNoticeMarquee() {
+    this.cleanupNoticeMarquee();
+
+    const noticeElement = document.querySelector<HTMLElement>(".notice[data-notice-scroll]");
+    if (!noticeElement) {
+      return;
+    }
+    if (noticeElement.dataset.noticeScroll === "false") {
+      return;
+    }
+    const viewport = noticeElement.querySelector<HTMLElement>(".notice-viewport");
+    const track = noticeElement.querySelector<HTMLElement>(".notice-track");
+    const content = noticeElement.querySelector<HTMLElement>(".notice-content");
+    if (!viewport || !track || !content) {
+      return;
+    }
+
+    const baseSeconds = Math.min(60, Math.max(6, Number(noticeElement.dataset.noticeSpeed) || 18));
+
+    const sanitizeCloneForA11y = (clone: HTMLElement) => {
+      clone.classList.add("notice-content-clone");
+      clone.setAttribute("aria-hidden", "true");
+      clone.inert = true;
+      clone.removeAttribute("id");
+      clone.querySelectorAll<HTMLElement>("[id]").forEach((el) => {
+        el.removeAttribute("id");
+      });
+      clone.querySelectorAll<HTMLElement>("a, button, input, select, textarea, [tabindex]").forEach((el) => {
+        el.setAttribute("tabindex", "-1");
+      });
+    };
+
+    const updateMarquee = () => {
+      if (!noticeElement.isConnected) {
+        this.cleanupNoticeMarquee();
+        return;
+      }
+
+      const existingClone = track.querySelector(".notice-content-clone");
+      if (existingClone) {
+        existingClone.remove();
+      }
+      noticeElement.classList.remove("is-scrolling");
+
+      noticeElement.classList.add("is-measuring");
+      const contentWidth = content.scrollWidth;
+      const viewportWidth = viewport.clientWidth;
+      noticeElement.classList.remove("is-measuring");
+
+      const byteLength = new TextEncoder().encode(content.textContent?.trim() || "").length;
+      const shouldScroll = contentWidth > viewportWidth + 2 || byteLength > 142;
+      if (!shouldScroll) {
+        return;
+      }
+
+      const clone = content.cloneNode(true) as HTMLElement;
+      sanitizeCloneForA11y(clone);
+      track.appendChild(clone);
+
+      const scale = Math.max(1, contentWidth / Math.max(viewportWidth, 320));
+      const duration = Math.round(baseSeconds * Math.min(scale, 2.5) * 10) / 10;
+      noticeElement.style.setProperty("--notice-duration", `${duration}s`);
+      noticeElement.classList.add("is-scrolling");
+    };
+
+    updateMarquee();
+
+    const events = new AbortController();
+    this.noticeEvents = events;
+    window.addEventListener("resize", updateMarquee, { passive: true, signal: events.signal });
+    window.addEventListener(
+      "pjax:send",
+      () => {
+        this.cleanupNoticeMarquee();
+      },
+      { once: true, signal: events.signal }
+    );
+  }
+
   /**
    * 注册下拉箭头功能
    */

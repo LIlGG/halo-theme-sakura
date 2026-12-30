@@ -1,10 +1,17 @@
 <th:block th:fragment="notice">
   <div
     th:if="${not #strings.isEmpty(theme.config.others.notice_title)}"
-    th:style="${theme.config.mainScreen.focus_height ? 'margin-top: 20px;':''}"
+    th:style="${theme.config.mainScreen.focus_height ? 'margin-top: 20px;' : ''}"
     class="notice"
+    th:attr="data-notice-scroll=${theme.config.others.notice_scroll != false}, data-notice-speed=${theme.config.others.notice_scroll_speed ?: 18}"
   >
-    <span class="iconify" data-icon="solar:volume-loud-linear"></span>
-    <div class="notice-content" th:utext="${theme.config.others.notice_title}"></div>
+    <span class="notice-icon" aria-hidden="true">
+      <span class="iconify" data-icon="solar:volume-loud-linear"></span>
+    </span>
+    <div class="notice-viewport">
+      <div class="notice-track">
+        <div class="notice-content" th:utext="${theme.config.others.notice_title}"></div>
+      </div>
+    </div>
   </div>
 </th:block>
