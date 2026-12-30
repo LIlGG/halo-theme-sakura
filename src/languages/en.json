@@ -89,8 +89,11 @@
     "categories": {
       "title": "Post Category",
       "item_title": "Category: {{ title }}",
-      "radar_title": "$t(page.categories.title) Radar Chart",
-      "radar_series_title": "$t(page.categories.title) Quantity"
+      "radar_title": "$t(page.categories.title) Distribution",
+      "radar_series_title": "$t(page.categories.title) Quantity",
+      "view_radar": "Radar",
+      "view_bars": "Bars",
+      "posts_unit": "posts"
     },
     "photos": {
       "title": "Images",
