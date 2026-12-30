@@ -148,13 +148,15 @@ spec:
               label: 头像
             - value: "glitch-text"
               label: 故障文字
+            - value: "avatar-glitch"
+              label: 头像 + 故障文字
         - $formkit: text
           name: glitch_text
           id: glitch_text
           key: glitch_text
           label: 聚焦故障文本
           value: Hi,Friend
-          help: 移动端：将显示在导航栏中，桌面端：该文本只有头部样式开启故障文字才能显示
+          help: 移动端：将显示在导航栏中，桌面端：该文本在头部样式为故障文字或头像 + 故障文字时显示
         - $formkit: switch
           name: focus_info_self_intro
           id: focus_info_self_intro
