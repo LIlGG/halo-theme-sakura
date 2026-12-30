@@ -9,7 +9,7 @@
   width: 100%;
   box-sizing: border-box;
   background: var(--notice-background-color);
-  border-radius: 999px;
+  border-radius: 1.5rem;
   box-shadow: 0 2px 12px -6px rgba(0, 0, 0, 0.12);
   animation: main 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -31,12 +31,13 @@
   & .notice-track {
     display: flex;
     align-items: center;
-    width: max-content;
+    width: 100%;
     max-width: 100%;
   }
 
   & .notice-content {
-    white-space: nowrap;
+    white-space: normal;
+    word-break: break-word;
     line-height: 1.6;
     font-size: 0.92rem;
 
@@ -51,6 +52,18 @@
     }
   }
 
+  &.is-measuring {
+    & .notice-track {
+      width: max-content;
+      max-width: none;
+    }
+
+    & .notice-content {
+      white-space: nowrap;
+      word-break: normal;
+    }
+  }
+
   &.is-scrolling {
     & .notice-viewport {
       mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
@@ -58,10 +71,16 @@
     }
 
     & .notice-track {
+      width: max-content;
       max-width: none;
       gap: 3.5rem;
       will-change: transform;
       animation: sakuraNoticeMarquee var(--notice-duration, 18s) linear infinite;
+    }
+
+    & .notice-content {
+      white-space: nowrap;
+      word-break: normal;
     }
 
     &:hover .notice-track,
@@ -79,11 +98,13 @@
 
       & .notice-track {
         animation: none;
+        width: 100%;
         max-width: 100%;
       }
 
       & .notice-content {
         white-space: normal;
+        word-break: break-word;
       }
 
       & .notice-content-clone {
