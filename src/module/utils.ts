@@ -30,6 +30,18 @@ export class Utils {
     const musicId = sakura.getThemeConfig("additional", "aplayer_id", String)?.valueOf() || "";
     const lyricsEnabled = sakura.getThemeConfig("additional", "aplayer_lrc", Boolean)?.valueOf() !== false;
 
+    const resolveDefaultCover = (): string => {
+      const distAssetEl = document.querySelector<HTMLLinkElement | HTMLScriptElement>(
+        'link[href*="/assets/dist/"], script[src*="/assets/dist/"]'
+      );
+      const assetUrl = distAssetEl?.getAttribute("href") || distAssetEl?.getAttribute("src") || "";
+      const assetsIdx = assetUrl.indexOf("/assets/dist/");
+      if (assetsIdx !== -1) {
+        return `${assetUrl.slice(0, assetsIdx)}/assets/images/default/avatar.webp`;
+      }
+      return "/themes/theme-sakura/assets/images/default/avatar.webp";
+    };
+
     const getCustomPlaylist = (): Array<{ name: string; artist: string; url: string; cover: string; lrc?: string }> => {
       const wrappedPlaylist = sakura.getThemeConfig(
         "additional",
@@ -42,15 +54,53 @@ export class Utils {
       if (!Array.isArray(rawPlaylist)) {
         return [];
       }
+      const defaultCover = resolveDefaultCover();
       return rawPlaylist
         .filter((track) => track && typeof track.url === "string" && track.url.trim().length > 0)
         .map((track) => ({
           name: (track.name || "Untitled").trim(),
           artist: (track.artist || "").trim(),
           url: track.url.trim(),
-          cover: (track.cover || "/themes/theme-sakura/assets/images/default/avatar.webp").trim(),
+          cover: (track.cover || defaultCover).trim(),
           lrc: typeof track.lrc === "string" && track.lrc.trim().length > 0 ? track.lrc.trim() : undefined,
         }));
+    };
+
+    const isLrcUrl = (value: string): boolean => {
+      return /^https?:\/\/|^\//i.test(value);
+    };
+
+    const normalizeCustomPlaylistLrc = async (
+      tracks: Array<{ name: string; artist: string; url: string; cover: string; lrc?: string }>
+    ): Promise<{ tracks: Array<Record<string, any>>; lrcType: number }> => {
+      const hasInlineLrc = tracks.some((t) => Boolean(t.lrc && !isLrcUrl(t.lrc)));
+      if (!hasInlineLrc) {
+        return { tracks, lrcType: 3 };
+      }
+
+      const normalizedTracks = await Promise.all(
+        tracks.map(async (track) => {
+          if (!track.lrc || !isLrcUrl(track.lrc)) {
+            return track;
+          }
+          const controller = new AbortController();
+          const timeoutId = window.setTimeout(() => controller.abort(), 6000);
+          try {
+            const response = await fetch(track.lrc, { signal: controller.signal });
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+            const lrcText = await response.text();
+            return { ...track, lrc: lrcText };
+          } catch (error) {
+            console.warn(`APlayer custom LRC fetch failed (${track.lrc}):`, error);
+            return { ...track, lrc: "" };
+          } finally {
+            window.clearTimeout(timeoutId);
+          }
+        })
+      );
+      return { tracks: normalizedTracks, lrcType: 1 };
     };
 
     const buildMetingHosts = (): string[] => {
@@ -100,8 +150,7 @@ export class Utils {
     const resolvePlaylist = async (): Promise<{ tracks: Array<Record<string, any>>; lrcType: number }> => {
       if (sourceMode === "custom") {
         const tracks = getCustomPlaylist();
-        const hasInlineLrc = tracks.some((t) => t.lrc && !/^https?:\/\/|^\//i.test(t.lrc));
-        return { tracks, lrcType: hasInlineLrc ? 1 : 3 };
+        return normalizeCustomPlaylistLrc(tracks);
       }
 
       const metingTracks = await loadMetingWithFailover();
@@ -111,8 +160,7 @@ export class Utils {
 
       if (sourceMode === "meting_with_fallback") {
         const fallbackTracks = getCustomPlaylist();
-        const hasInlineLrc = fallbackTracks.some((t) => t.lrc && !/^https?:\/\/|^\//i.test(t.lrc));
-        return { tracks: fallbackTracks, lrcType: hasInlineLrc ? 1 : 3 };
+        return normalizeCustomPlaylistLrc(fallbackTracks);
       }
 
       return { tracks: [], lrcType: 3 };
@@ -140,6 +188,8 @@ export class Utils {
         await import("aplayer/dist/APlayer.min.css");
         const APlayer = module.default;
         const aplayerElement = createFixedAPlayerElement();
+        const configuredVolume = sakura.getThemeConfig("additional", "aplayer_volume", Number)?.valueOf();
+        const volume = typeof configuredVolume === "number" && Number.isFinite(configuredVolume) ? configuredVolume : null;
         const fixedAplayerOptions = {
           container: aplayerElement,
           mini: true,
@@ -151,7 +201,7 @@ export class Utils {
           theme: sakura.getThemeConfig("additional", "aplayer_theme", String)?.valueOf() || "#2980b9",
           loop: "all",
           order: sakura.getThemeConfig("additional", "aplayer_order", String)?.valueOf() || "list",
-          volume: sakura.getThemeConfig("additional", "aplayer_volume", Number)?.valueOf() || null,
+          volume,
           listFolded: false,
           listMaxHeight: "250px",
           customAudioType: null,
