@@ -227,7 +227,7 @@
     "change_button_text": "Switch Theme | SCHEME TOOL"
   },
   "footer": {
-    "runtime_prefix": "Running for",
+    "runtime_prefix": "Quietly running for",
     "stats_posts": "Posts",
     "stats_comments": "Comments",
     "stats_visits": "Visits"

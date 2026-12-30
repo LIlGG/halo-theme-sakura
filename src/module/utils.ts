@@ -47,6 +47,10 @@ export class Utils {
           if (row) {
             row.hidden = true;
           }
+          const band = element.closest<HTMLElement>(".footer-status-band");
+          if (band && !band.querySelector(".footer-stats-row")) {
+            band.hidden = true;
+          }
           return;
         }
         const diffSec = Math.max(0, Math.floor((now - launchTs) / 1000));

@@ -41,15 +41,16 @@
   </div>
   <th:block
     th:with="showRuntime = ${theme.config.others.footer_site_runtime == true and not #strings.isEmpty(theme.config.others.footer_site_launch_date)},
-      showStats = ${theme.config.others.footer_site_stats == true}"
+      showStats = ${theme.config.others.footer_site_stats == true},
+      customRuntimePrefix = ${theme.config.others.footer_site_runtime_prefix != null ? #strings.trim(theme.config.others.footer_site_runtime_prefix) : ''}"
   >
-    <div class="footer-status-card" th:if="${showRuntime or showStats}">
+    <div class="footer-status-band" th:if="${showRuntime or showStats}">
       <div
         class="footer-runtime-row"
         th:if="${showRuntime}"
       >
-        <span class="status-live-dot" aria-hidden="true"></span>
-        <span data-i18n="footer.runtime_prefix">站点已运行</span>
+        <span th:if="${not #strings.isEmpty(customRuntimePrefix)}" th:text="${customRuntimePrefix}"></span>
+        <span th:unless="${not #strings.isEmpty(customRuntimePrefix)}" data-i18n="footer.runtime_prefix">本站已悄悄运行</span>
         <strong
           class="footer-runtime-value"
           th:attr="data-launch-date=${theme.config.others.footer_site_launch_date}"
