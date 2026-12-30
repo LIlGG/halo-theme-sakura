@@ -82,12 +82,16 @@
             ></audio>
           </th:block>
         </div>
-        <div class="moment-tags" th:if="${not #lists.isEmpty(moment.spec.tags)}">
+        <div
+          class="moment-tags"
+          th:if="${not #lists.isEmpty(moment.spec.tags)}"
+          th:with="momentsBase = ${momentsBasePath ?: (multilingualFinder != null ? multilingualFinder.localizeUrl('/moments') : '/moments')}"
+        >
           <a
             data-pjax
             class="moment-tag"
             th:each="tag : ${moment.spec.tags}"
-            th:href="@{/moments(tag=${tag})}"
+            th:href="@{${momentsBase}(tag=${tag})}"
             th:text="|#${tag}|"
           ></a>
         </div>

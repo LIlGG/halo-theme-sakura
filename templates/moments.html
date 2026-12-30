@@ -18,13 +18,19 @@
   </th:block>
 
   <th:block th:fragment="content">
-    <div class="moments-container" th:with="momentTags = ${momentFinder.listAllTags()}, activeTag = ${param.tag != null and !param.tag.isEmpty() ? param.tag[0] : ''}">
+    <div
+      class="moments-container"
+      th:with="momentTags = ${momentFinder.listAllTags()},
+        activeTag = ${param.tag != null and !param.tag.isEmpty() ? param.tag[0] : ''},
+        defaultMomentsPath = ${multilingualFinder != null ? multilingualFinder.localizeUrl('/moments') : '/moments'},
+        momentsBasePath = ${(not #lists.isEmpty(momentTags) and #strings.contains(momentTags[0].permalink, '?')) ? #strings.substringBefore(momentTags[0].permalink, '?') : defaultMomentsPath}"
+    >
       <nav class="moments-tag-filter" th:if="${not #lists.isEmpty(momentTags)}" aria-label="moment tags">
         <a
           data-pjax
           class="moments-tag-item"
           th:classappend="${#strings.isEmpty(activeTag) ? 'active' : ''}"
-          th:href="@{/moments}"
+          th:href="@{${momentsBasePath}}"
           data-i18n="page.moments.all"
         >全部</a>
         <a

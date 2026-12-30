@@ -144,6 +144,15 @@ export default class Moments {
     });
   }
 
+  private readLikedIds(): string[] {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("momentlikedIds") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
   private registerMomentItemLike(itemElement: HTMLElement) {
     const likeButtonElement = itemElement.querySelector<HTMLElement>(".moment-tools .moment-like");
     if (!likeButtonElement || likeButtonElement.dataset.likeBound === "true") {
@@ -151,22 +160,30 @@ export default class Moments {
     }
     likeButtonElement.dataset.likeBound = "true";
 
-    const likedIds = JSON.parse(localStorage.getItem("momentlikedIds") || "[]") as string[];
+    const likedIds = this.readLikedIds();
     const momentName = itemElement.getAttribute("data-name") || "";
+    if (!momentName) {
+      return;
+    }
     if (likedIds.includes(momentName)) {
       likeButtonElement.classList.add("on");
       return;
     }
-    likeButtonElement.addEventListener(
-      "click",
-      () => {
-        let upvoteCount = Number(likeButtonElement.getAttribute("data-links") || "0");
-        HaloApi.like("moment.halo.run", "moments", momentName).then((response) => {
+
+    let pending = false;
+    likeButtonElement.addEventListener("click", () => {
+      if (pending || likeButtonElement.classList.contains("on")) {
+        return;
+      }
+      pending = true;
+      let upvoteCount = Number(likeButtonElement.getAttribute("data-links") || "0");
+      HaloApi.like("moment.halo.run", "moments", momentName)
+        .then((response) => {
           if (!response) {
             return;
           }
           upvoteCount += 1;
-          const latestLikedIds = JSON.parse(localStorage.getItem("momentlikedIds") || "[]") as string[];
+          const latestLikedIds = this.readLikedIds();
           if (!latestLikedIds.includes(momentName)) {
             latestLikedIds.push(momentName);
           }
@@ -177,10 +194,14 @@ export default class Moments {
             likeTitleElement.textContent = upvoteCount.toString();
           }
           localStorage.setItem("momentlikedIds", JSON.stringify(latestLikedIds));
+        })
+        .catch((error) => {
+          console.error(error);
+        })
+        .finally(() => {
+          pending = false;
         });
-      },
-      { once: true }
-    );
+    });
   }
 
   private registerMomentItemComment(itemElement: HTMLElement) {
