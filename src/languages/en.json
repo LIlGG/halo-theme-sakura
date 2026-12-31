@@ -23,7 +23,10 @@
     "prev": "Previous Post",
     "next": "Next Post",
     "visits": "{{ visit }} Views",
+    "like": "Like",
+    "liked": "Liked",
     "reward": "$",
+    "reward_button": "Support Author",
     "license": "Attribution-NonCommercial-ShareAlike 4.0 International",
     "copyright_template_html": {
       "info": "# For commercial use, please contact the author for permission. For non-commercial use, please indicate the source.<br>",
@@ -89,8 +92,11 @@
     "categories": {
       "title": "Post Category",
       "item_title": "Category: {{ title }}",
-      "radar_title": "$t(page.categories.title) Radar Chart",
-      "radar_series_title": "$t(page.categories.title) Quantity"
+      "radar_title": "$t(page.categories.title) Distribution",
+      "radar_series_title": "$t(page.categories.title) Quantity",
+      "view_radar": "Radar",
+      "view_bars": "Bars",
+      "posts_unit": "posts"
     },
     "photos": {
       "title": "Images",
@@ -147,6 +153,7 @@
     },
     "moments": {
       "title": "Log",
+      "all": "All",
       "loadmore": "Load more...",
       "empty": "This guy is so lazy ╮(╯▽╰)╭ Noting here!!!",
       "time": " {{ time, datetimeFormat }}"
@@ -212,6 +219,11 @@
     "stackoverflow": "Stack Overflow"
   },
   "share": {
+    "copy_link": "Copy link",
+    "copied": "Link copied",
+    "more": "More share options",
+    "wechat_btn": "WeChat",
+    "x": "Share to X",
     "weibo": "Share to Sina Weibo",
     "qq": "Share to QQ",
     "wechat": {
@@ -225,6 +237,12 @@
   },
   "theme": {
     "change_button_text": "Switch Theme | SCHEME TOOL"
+  },
+  "footer": {
+    "runtime_prefix": "Quietly running for",
+    "stats_posts": "Posts",
+    "stats_comments": "Comments",
+    "stats_visits": "Visits"
   },
   "language": {
     "switch": "Switch language"

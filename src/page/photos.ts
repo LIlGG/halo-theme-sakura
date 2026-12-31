@@ -16,11 +16,16 @@ export default class Photos {
    */
   @documentFunction()
   public registerMasonryLayout() {
-    const masonryContainerElement = document.querySelector(".masonry-container");
-    if (!masonryContainerElement) {
+    const masonryContainerElement = document.querySelector<HTMLElement>(".masonry-container");
+    if (!masonryContainerElement || masonryContainerElement.dataset.masonryBound === "true") {
       return;
     }
-    const galleryElement = masonryContainerElement.querySelector(".gallery");
+    masonryContainerElement.dataset.masonryBound = "true";
+
+    const galleryElement = masonryContainerElement.querySelector<HTMLElement>(".gallery");
+    if (!galleryElement) {
+      return;
+    }
     // @ts-ignore
     import("isotope-layout").then((module) => {
       const galleryLayout = new module.default(galleryElement, {
@@ -31,10 +36,16 @@ export default class Photos {
         itemSelector: ".gallery-item",
       });
 
-      galleryElement?.querySelectorAll("img.lazyload").forEach((img) => {
-        img.addEventListener("load", () => {
-          galleryLayout.layout();
-        });
+      const scheduleLayout = () => {
+        galleryLayout.layout();
+      };
+
+      galleryElement.querySelectorAll<HTMLImageElement>("img.lazyload").forEach((img) => {
+        if (img.complete) {
+          scheduleLayout();
+        }
+        img.addEventListener("load", scheduleLayout);
+        img.addEventListener("lazyloaded", scheduleLayout);
       });
 
       galleryLayout.once("layoutComplete", function () {
@@ -42,21 +53,19 @@ export default class Photos {
       });
 
       // 过滤
-      const galleryFilterbarElement = masonryContainerElement?.querySelector("#gallery-filter");
-      const galleryFilterbarItemsElement = galleryFilterbarElement?.querySelectorAll("li span");
+      const galleryFilterbarElement = masonryContainerElement.querySelector("#gallery-filter");
+      const galleryFilterbarItemsElement = galleryFilterbarElement?.querySelectorAll<HTMLElement>("li span");
       const defaultGroup = sakura.getThemeConfig("photos", "default_group", String)?.valueOf();
       galleryFilterbarItemsElement?.forEach((hrefElement) => {
         const filter = hrefElement.getAttribute("data-filter");
 
         // 默认分组
-        if (defaultGroup) {
-          if (filter == `.${defaultGroup}`) {
-            galleryFilterbarItemsElement[0].classList.remove("active");
-            hrefElement.classList.add("active");
-            galleryLayout.arrange({
-              filter: filter,
-            });
-          }
+        if (defaultGroup && filter === `.${defaultGroup}`) {
+          galleryFilterbarItemsElement[0]?.classList.remove("active");
+          hrefElement.classList.add("active");
+          galleryLayout.arrange({
+            filter: filter,
+          });
         }
 
         hrefElement.addEventListener("click", (event) => {
@@ -64,7 +73,7 @@ export default class Photos {
           if (hrefElement.classList.contains("active")) {
             return;
           }
-          galleryFilterbarItemsElement?.forEach((item) => {
+          galleryFilterbarItemsElement.forEach((item) => {
             item.classList.remove("active");
           });
           hrefElement.classList.add("active");
@@ -74,24 +83,23 @@ export default class Photos {
         });
       });
 
-      const gridChangeElements = masonryContainerElement?.querySelectorAll("#grid-changer span");
-      gridChangeElements?.forEach((gridChangeElement) => {
-        gridChangeElement?.addEventListener("click", () => {
+      const gridChangeElements = masonryContainerElement.querySelectorAll<HTMLElement>("#grid-changer span");
+      gridChangeElements.forEach((gridChangeElement) => {
+        gridChangeElement.addEventListener("click", () => {
+          const targetCol = gridChangeElement.getAttribute("data-col");
+          if (!targetCol) {
+            return;
+          }
           gridChangeElements.forEach((item) => {
             item.classList.remove("active");
           });
           gridChangeElement.classList.add("active");
-          galleryElement?.querySelectorAll("[class*='col-']").forEach((item) => {
-            for (let i = 0; i < item.classList.length; i++) {
-              const className = item.classList[i];
-              if (className.startsWith("col-")) {
-                item.classList.remove(className);
-                i--;
-              }
-            }
-          });
-          galleryElement?.querySelectorAll(".gallery-item").forEach((item) => {
-            item.classList.add("col-" + gridChangeElement.getAttribute("data-col") || "");
+          galleryElement.querySelectorAll<HTMLElement>(".gallery-item").forEach((item) => {
+            const colClasses = Array.from(item.classList).filter((className) => className.startsWith("col-"));
+            colClasses.forEach((className) => {
+              item.classList.remove(className);
+            });
+            item.classList.add(`col-${targetCol}`);
           });
 
           galleryLayout.layout();

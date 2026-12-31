@@ -23,7 +23,10 @@
     "prev": "Previous Post",
     "next": "Next Post",
     "visits": "{{ visit }} 次阅读",
+    "like": "赞一下",
+    "liked": "已赞",
     "reward": "赏",
+    "reward_button": "赞赏支持",
     "license": "知识共享署名-非商业性使用-相同方式共享 4.0 国际 (CC BY-NC-SA 4.0)",
     "copyright_template_html": {
       "info": "# 商业转载请联系作者获得授权，非商业转载请注明出处。<br>",
@@ -84,8 +87,11 @@
     "categories": {
       "title": "文章分类",
       "item_title": "分类：{{ title }}",
-      "radar_title": "$t(page.categories.title) 雷达图",
-      "radar_series_title": "$t(page.categories.title) 数量"
+      "radar_title": "$t(page.categories.title)分布",
+      "radar_series_title": "$t(page.categories.title) 数量",
+      "view_radar": "雷达图",
+      "view_bars": "分布条",
+      "posts_unit": "篇"
     },
     "photos": {
       "title": "图库",
@@ -142,6 +148,7 @@
     },
     "moments": {
       "title": "日志",
+      "all": "全部",
       "loadmore": "加载更多...",
       "empty": "博主太懒了，这里还什么都没有呢！！！",
       "time": " {{ time, datetimeFormat }}"
@@ -205,6 +212,11 @@
     "stackoverflow": "Stack Overflow"
   },
   "share": {
+    "copy_link": "复制链接",
+    "copied": "已复制链接",
+    "more": "更多分享",
+    "wechat_btn": "微信",
+    "x": "分享至 X",
     "weibo": "分享至微博",
     "qq": "分享至 QQ",
     "wechat": {
@@ -218,6 +230,12 @@
   },
   "theme": {
     "change_button_text": "切换主题 | SCHEME TOOL"
+  },
+  "footer": {
+    "runtime_prefix": "本站已悄悄运行",
+    "stats_posts": "文章",
+    "stats_comments": "评论",
+    "stats_visits": "访问"
   },
   "language": {
     "switch": "切换语言"
