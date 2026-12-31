@@ -39,6 +39,43 @@
       </span>
     </p>
   </div>
+  <th:block
+    th:with="showRuntime = ${theme.config.others.footer_site_runtime == true and not #strings.isEmpty(theme.config.others.footer_site_launch_date)},
+      showStats = ${theme.config.others.footer_site_stats == true},
+      customRuntimePrefix = ${theme.config.others.footer_site_runtime_prefix != null ? #strings.trim(theme.config.others.footer_site_runtime_prefix) : ''}"
+  >
+    <div class="footer-status-band" th:if="${showRuntime or showStats}">
+      <div
+        class="footer-runtime-row"
+        th:if="${showRuntime}"
+      >
+        <span th:if="${not #strings.isEmpty(customRuntimePrefix)}" th:text="${customRuntimePrefix}"></span>
+        <span th:unless="${not #strings.isEmpty(customRuntimePrefix)}" data-i18n="footer.runtime_prefix">本站已悄悄运行</span>
+        <strong
+          class="footer-runtime-value"
+          th:attr="data-launch-date=${theme.config.others.footer_site_launch_date}"
+        >--</strong>
+      </div>
+      <div
+        class="footer-stats-row"
+        th:if="${showStats}"
+        th:with="siteStats = ${siteStatsFinder.getStats()}"
+      >
+        <span class="footer-stat-item">
+          <span data-i18n="footer.stats_posts">文章</span>
+          <strong th:text="${siteStats.post ?: 0}">0</strong>
+        </span>
+        <span class="footer-stat-item" th:unless="${theme.config.others.keep_record_mode}">
+          <span data-i18n="footer.stats_comments">评论</span>
+          <strong th:text="${siteStats.comment ?: 0}">0</strong>
+        </span>
+        <span class="footer-stat-item">
+          <span data-i18n="footer.stats_visits">访问</span>
+          <strong th:text="${siteStats.visit ?: 0}">0</strong>
+        </span>
+      </div>
+    </div>
+  </th:block>
   <div class="footer-device">
     <p class="footer-site-time">
       ©

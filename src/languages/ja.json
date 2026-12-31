@@ -23,6 +23,8 @@
     "prev": "Previous Post",
     "next": "Next Post",
     "visits": "{{ visit }} 回読む",
+    "like": "いいね",
+    "liked": "いいね済み",
     "reward": "賞",
     "reward_button": "サポート",
     "license": "表示 - 非営利 - 継承 4.0 国際 (CC BY-NC-SA 4.0)",
@@ -85,8 +87,11 @@
     "categories": {
       "title": "分類",
       "item_title": "分類：{{ title }}",
-      "radar_title": "$t(page.categories.title) レーダーチャート",
-      "radar_series_title": "$t(page.categories.title) 数量"
+      "radar_title": "$t(page.categories.title) 分布",
+      "radar_series_title": "$t(page.categories.title) 数量",
+      "view_radar": "レーダー",
+      "view_bars": "棒グラフ",
+      "posts_unit": "記事"
     },
     "photos": {
       "title": "ギャラリー",
@@ -143,6 +148,7 @@
     },
     "moments": {
       "title": "日誌",
+      "all": "すべて",
       "loadmore": "もっと読み込む...",
       "empty": "ブロガーが怠け過ぎて、ここにはまだ何もないよ~",
       "time": " {{ time, datetimeFormat }}"
@@ -206,6 +212,11 @@
     "stackoverflow": "Stack Overflow"
   },
   "share": {
+    "copy_link": "リンクをコピー",
+    "copied": "コピーしました",
+    "more": "その他で共有",
+    "wechat_btn": "WeChat",
+    "x": "X で共有する",
     "weibo": "Weibo に共有する",
     "qq": "QQ に共有する",
     "wechat": {
@@ -219,6 +230,12 @@
   },
   "theme": {
     "change_button_text": "テーマ切り替え | SCHEME TOOL"
+  },
+  "footer": {
+    "runtime_prefix": "そっと運営を続けて",
+    "stats_posts": "記事",
+    "stats_comments": "コメント",
+    "stats_visits": "訪問"
   },
   "language": {
     "switch": "言語を切り替え"

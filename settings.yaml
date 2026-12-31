@@ -148,13 +148,15 @@ spec:
               label: 头像
             - value: "glitch-text"
               label: 故障文字
+            - value: "avatar-glitch"
+              label: 头像 + 故障文字
         - $formkit: text
           name: glitch_text
           id: glitch_text
           key: glitch_text
           label: 聚焦故障文本
           value: Hi,Friend
-          help: 移动端：将显示在导航栏中，桌面端：该文本只有头部样式开启故障文字才能显示
+          help: 移动端：将显示在导航栏中，桌面端：该文本在头部样式为故障文字或头像 + 故障文字时显示
         - $formkit: switch
           name: focus_info_self_intro
           id: focus_info_self_intro
@@ -1058,17 +1060,38 @@ spec:
           id: aplayer_float
           label: 吸底背景音乐
           value: false
-        - $formkit: text
-          if: "$get(aplayer_float).value == true"
-          name: aplayer_host
-          label: Meting API 地址
-          value: https://api.injahow.cn/meting/
-          help: 支持 Meting 类型格式的 API，主题不保证 API 可用度，如无法使用请自行搭建。 https://github.com/injahow/meting-api
         - $formkit: select
           if: "$get(aplayer_float).value == true"
+          name: aplayer_source_mode
+          id: aplayer_source_mode
+          key: aplayer_source_mode
+          label: 音乐来源模式
+          value: meting
+          help: 默认使用 Meting 接口；可配置主备多节点自动故障转移，或使用本地/直链自定义歌单作为独立源或降级兜底。
+          options:
+            - value: meting
+              label: 仅 Meting 第三方接口
+            - value: meting_with_fallback
+              label: 优先 Meting，失败自动降级至自定义歌单
+            - value: custom
+              label: 仅自定义歌单（直链 / 附件）
+        - $formkit: text
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
+          name: aplayer_host
+          label: 主 Meting API 地址
+          value: https://api.injahow.cn/meting/
+          help: 支持 Meting 类型格式的 API，主题不保证公共 API 可用度，建议自建或填写下方备用地址。 https://github.com/injahow/meting-api
+        - $formkit: textarea
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
+          name: aplayer_backup_hosts
+          label: 备用 Meting API 地址
+          placeholder: "每行填写一个备用地址，例如：\nhttps://meting.example.com/api"
+          help: 主接口超时（6 秒）或返回异常时，将按顺序自动切换至备用节点重试。
+        - $formkit: select
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
           name: aplayer_server
           label: 音乐服务商
-          help: 不同接口所支持的音乐服务商不同，如无法使用请自行更换
+          help: 不同接口所支持的音乐服务商不同，如酷狗/QQ 音乐无法解析，建议更换自建接口或改用自定义歌单模式
           value: netease
           options:
             - value: netease
@@ -1082,7 +1105,7 @@ spec:
             - value: baidu
               label: 百度音乐
         - $formkit: select
-          if: "$get(aplayer_float).value == true"
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
           name: aplayer_type
           label: 类别
           value: playlist
@@ -1098,10 +1121,39 @@ spec:
             - value: search
               label: 搜索
         - $formkit: text
-          if: "$get(aplayer_float).value == true"
+          if: "$get(aplayer_float).value == true && $get(aplayer_source_mode).value != custom"
           name: aplayer_id
           label: id
           value: 2345868969
+        - $formkit: array
+          if: "$get(aplayer_float).value == true && ($get(aplayer_source_mode).value == custom || $get(aplayer_source_mode).value == meting_with_fallback)"
+          name: aplayer_custom_playlist
+          label: 自定义歌单
+          value: []
+          itemLabels:
+            - type: text
+              label: $value.name
+            - type: text
+              label: $value.artist
+          children:
+            - $formkit: text
+              name: name
+              label: 曲目名称
+              validation: required
+            - $formkit: text
+              name: artist
+              label: 歌手
+            - $formkit: attachment
+              name: url
+              label: 音频文件 / 直链
+              validation: required
+            - $formkit: attachment
+              name: cover
+              label: 封面图
+            - $formkit: text
+              name: lrc
+              label: 歌词地址或纯文本
+              help: 可填写 .lrc 歌词文件 URL 或直接填写带时间轴的 LRC 文本
         - $formkit: select
           if: "$get(aplayer_float).value == true"
           name: aplayer_preload
@@ -1238,6 +1290,31 @@ spec:
           value: ""
           help: 应与公安备案信息内的编号一致
         - $formkit: switch
+          name: footer_site_runtime
+          id: footer_site_runtime
+          label: 显示站点运行时间
+          value: false
+          help: 开启后在页脚实时展示建站至今已运行的时长
+        - $formkit: text
+          if: "$get(footer_site_runtime).value == true"
+          name: footer_site_launch_date
+          label: 建站日期
+          value: "2024-01-01"
+          placeholder: "2024-01-01 或 2024-01-01 00:00:00"
+          help: 填写站点上线日期，用于实时计算累计运行时长
+        - $formkit: text
+          if: "$get(footer_site_runtime).value == true"
+          name: footer_site_runtime_prefix
+          label: 运行时间前缀文案
+          value: ""
+          placeholder: "留空默认：本站已悄悄运行"
+          help: 自定义运行时间前的引导语，留空则随站点语言显示默认文案
+        - $formkit: switch
+          name: footer_site_stats
+          label: 显示站点统计信息
+          value: false
+          help: 展示全站文章、评论与访问总数
+        - $formkit: switch
           name: head_notice
           id: head_notice
           label: 开启公告
@@ -1247,8 +1324,24 @@ spec:
           name: notice_title
           label: 公告内容
           height: 300px
-          placeholder: 公告内容，文字超出142个字节将会被滚动显示（移动端无效），一个汉字 = 3字节，一个字母 = 1字节。
+          placeholder: 支持 HTML，可在开启公告滚动后以横向跑马灯形式展示。
           language: html
+        - $formkit: switch
+          if: "$get(head_notice).value == true"
+          name: notice_scroll
+          id: notice_scroll
+          label: 开启横向滚动公告
+          value: true
+          help: 内容较长或超出显示区域时以横向跑马灯滚动展示，鼠标悬停暂停；访客开启减少动态效果时保持静态显示。
+        - $formkit: number
+          if: "$get(head_notice).value == true && $get(notice_scroll).value == true"
+          name: notice_scroll_speed
+          label: 滚动周期（秒）
+          value: 18
+          min: 6
+          max: 60
+          step: 1
+          help: 单次横向滚动耗时，数值越小滚动越快。
         - $formkit: switch
           name: keep_record_mode
           label: 备案模式

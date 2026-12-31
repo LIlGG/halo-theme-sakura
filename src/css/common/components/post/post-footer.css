@@ -140,7 +140,7 @@
           display: block;
           line-height: 1.35;
           font-size: 0.8125rem;
-          color: var(--color);
+          color: var(--text-secondary, var(--color));
         }
       }
     }
@@ -220,19 +220,15 @@
 
   & .post-footer-meta {
     padding-top: 1.25rem;
-    padding-bottom: 1.875rem;
-    border-bottom: 1px dashed #ddd;
-    border-top: 1px dashed #ddd;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px dashed var(--border-dashed);
+    border-top: 1px dashed var(--border-dashed);
     margin-top: 1.875rem;
   }
 
   @mixin screens-md {
     & p {
       font-size: 0.875rem;
-    }
-
-    & .post-footer-meta {
-      display: none;
     }
   }
 }
@@ -243,10 +239,10 @@
   font-size: 0.875rem;
 
   & a {
-    color: #b0b0b0;
+    color: var(--text-muted);
 
     &:hover {
-      color: #888;
+      color: var(--text-primary);
     }
   }
 }
@@ -254,15 +250,15 @@
 .post-tags {
   float: left;
   font-size: 0.8125rem;
-  color: #b0b0b0;
+  color: var(--text-muted);
   text-transform: uppercase;
 
   & a {
-    color: #b0b0b0;
+    color: var(--text-muted);
     margin-right: 5px;
 
     &:hover {
-      color: var(--threme-color);
+      color: var(--theme-color);
     }
   }
 
