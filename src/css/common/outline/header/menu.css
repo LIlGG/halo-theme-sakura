@@ -7,7 +7,7 @@
     font-size: 1rem;
     position: relative;
     max-width: 100%;
-    animation: submenuFadeIn 0.25s ease;
+    animation: fadeInRight 1s;
   }
 
   @mixin screens-md {
@@ -20,28 +20,7 @@
 .navbar {
   position: relative;
   max-width: 100%;
-  animation: submenuFadeIn 0.2s ease;
-
-  &.has-scroll-left::before,
-  &.has-scroll-right::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 24px;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  &.has-scroll-left::before {
-    left: 0;
-    background: linear-gradient(90deg, var(--header-background, var(--background-color)) 0%, transparent 100%);
-  }
-
-  &.has-scroll-right::after {
-    right: 0;
-    background: linear-gradient(270deg, var(--header-background, var(--background-color)) 0%, transparent 100%);
-  }
+  animation: fadeInRight 0.2s;
 
   & ul,
   & li {
@@ -59,6 +38,9 @@
 
     &.is-overflowing {
       overflow-x: auto;
+      overflow-y: hidden;
+      padding: 1.125rem 0;
+      margin: -1.125rem 0;
       scrollbar-width: none;
 
       &::-webkit-scrollbar {
@@ -74,7 +56,7 @@
 
       html:not(.sakura-menu-enhanced) &:hover {
         & > .sub-menu {
-          display: block;
+          display: inline-block !important;
           transition: all 0.4s;
         }
       }
@@ -96,21 +78,24 @@
       transform: translateY(-50%);
       background: var(--background-color);
       z-index: 30;
-      padding: 0.5rem 0.625rem;
-      min-width: 7.5rem;
-      max-width: min(18rem, calc(100vw - 24px));
-      width: max-content;
+      padding: 0.625rem;
+      width: auto;
+      max-width: calc(100vw - 24px);
       text-align: center;
-      border-radius: 6px;
-      box-shadow: 0 6px 32px -8px rgba(0, 0, 0, 0.35);
+      border-radius: 5px;
+      box-shadow: 0 1px 40px -8px rgba(0, 0, 0, 0.5);
       box-sizing: border-box;
-      animation: menuFadeInRight 0.2s ease both;
+      animation: menuFadeInRight 0.3s 0.1s ease both;
 
       &.is-open {
         display: block;
         position: fixed;
         transform: none;
-        animation: submenuFadeIn 0.18s ease both;
+        animation: submenuFlyoutIn 0.25s ease;
+      }
+
+      &.is-open.is-flipped {
+        animation: submenuFlyoutInLeft 0.25s ease;
       }
 
       &.is-scrollable {
@@ -140,59 +125,50 @@
       &::before {
         content: "";
         position: absolute;
-        top: 14px;
-        left: -16px;
-        border-width: 8px;
+        top: var(--submenu-arrow-top, 50%);
+        left: -20px;
+        transform: translateY(-50%);
+        border-width: 10px;
         border-style: solid;
         border-color: transparent var(--background-color) transparent transparent;
       }
 
       &.is-flipped::before {
         left: auto;
-        right: -16px;
+        right: -20px;
         border-color: transparent transparent transparent var(--background-color);
       }
 
-      & .menu-item {
-        justify-content: stretch;
-
-        & > a {
-          width: 100%;
-          padding: 0.5rem 0.75rem;
-          border-radius: 4px;
-          box-sizing: border-box;
-          overflow: hidden;
-          text-overflow: ellipsis;
-
-          &:hover {
-            background: var(--language-row-hover, rgba(128, 128, 128, 0.1));
-          }
-        }
+      & .menu-item > a {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
     }
 
     /* 直接子菜单 */
     & > .menu-item {
-      padding: 0 clamp(0.45rem, 0.9vw, 0.875rem);
+      padding: 0 0.875rem;
       position: relative;
-      transition: all 0.3s ease;
+      transition: all 1s ease;
 
       & > .sub-menu {
         top: 100%;
         left: auto;
         transform: none;
-        animation: fadeInUp 0.2s ease both;
+        animation: fadeInUp 0.3s 0.1s ease both;
 
         &.is-open {
-          animation: submenuFadeIn 0.18s ease both;
+          animation: fadeInUp 0.25s ease;
         }
 
         &::before {
-          top: -16px;
+          top: -20px;
           left: var(--submenu-arrow-left, 50%);
-          margin-left: -8px;
+          margin-left: -10px;
           transform: none;
-          border-color: transparent transparent var(--background-color) transparent;
+          border-color: transparent transparent;
+          border-bottom-color: var(--background-color);
         }
       }
 
@@ -252,13 +228,27 @@
   }
 }
 
-@keyframes submenuFadeIn {
+@keyframes submenuFlyoutIn {
   0% {
     opacity: 0;
+    transform: translateX(10px);
   }
 
   100% {
     opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes submenuFlyoutInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 

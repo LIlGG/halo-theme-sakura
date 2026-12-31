@@ -45,9 +45,7 @@ class DesktopHeaderMenu {
   }
 
   private syncHorizontalOverflow() {
-    const navbar = this.menuRoot.parentElement;
-    this.menuRoot.classList.remove("is-overflowing", "has-scroll-left", "has-scroll-right");
-    navbar?.classList.remove("is-overflowing", "has-scroll-left", "has-scroll-right");
+    this.menuRoot.classList.remove("is-overflowing");
     if (this.mobileQuery.matches) {
       return;
     }
@@ -56,15 +54,6 @@ class DesktopHeaderMenu {
       return;
     }
     this.menuRoot.classList.add("is-overflowing");
-    navbar?.classList.add("is-overflowing");
-    if (this.menuRoot.scrollLeft > 2) {
-      this.menuRoot.classList.add("has-scroll-left");
-      navbar?.classList.add("has-scroll-left");
-    }
-    if (this.menuRoot.scrollLeft < maxScrollLeft - 2) {
-      this.menuRoot.classList.add("has-scroll-right");
-      navbar?.classList.add("has-scroll-right");
-    }
   }
 
   public destroy() {
@@ -227,6 +216,11 @@ class DesktopHeaderMenu {
       return;
     }
 
+    const parentSubmenu = item.parentElement?.closest<HTMLElement>(".sub-menu");
+    if (parentSubmenu) {
+      parentSubmenu.style.animation = "none";
+    }
+
     this.openItems.add(item);
     item.classList.add("is-submenu-open");
     submenu.classList.add("is-open");
@@ -253,7 +247,9 @@ class DesktopHeaderMenu {
       submenu.style.removeProperty("top");
       submenu.style.removeProperty("left");
       submenu.style.removeProperty("max-height");
+      submenu.style.removeProperty("animation");
       submenu.style.removeProperty("--submenu-arrow-left");
+      submenu.style.removeProperty("--submenu-arrow-top");
     }
     item.classList.remove("is-submenu-open");
     this.openItems.delete(item);
@@ -276,6 +272,7 @@ class DesktopHeaderMenu {
     submenu.classList.remove("is-scrollable", "is-flipped");
     submenu.style.removeProperty("max-height");
     submenu.style.removeProperty("--submenu-arrow-left");
+    submenu.style.removeProperty("--submenu-arrow-top");
     submenu.style.top = "0px";
     submenu.style.left = "0px";
 
@@ -283,7 +280,7 @@ class DesktopHeaderMenu {
     const naturalHeight = submenu.scrollHeight;
 
     if (this.isTopLevelItem(item)) {
-      const top = Math.max(triggerRect.bottom + 4, headerBottom + 2);
+      const top = Math.max(VIEWPORT_MARGIN, triggerRect.bottom);
       const availableHeight = Math.max(MIN_SUBMENU_HEIGHT, viewportHeight - top - VIEWPORT_MARGIN);
       const triggerCenter = triggerRect.left + triggerRect.width / 2;
       const preferredLeft = triggerCenter - naturalWidth / 2;
@@ -306,13 +303,15 @@ class DesktopHeaderMenu {
     }
 
     // Nested flyout submenu (2nd level and deeper)
-    const spaceRight = viewportWidth - triggerRect.right - VIEWPORT_MARGIN;
-    const spaceLeft = triggerRect.left - VIEWPORT_MARGIN;
+    const parentSubmenu = item.parentElement?.closest<HTMLElement>(".sub-menu");
+    const parentRect = parentSubmenu ? parentSubmenu.getBoundingClientRect() : triggerRect;
+    const spaceRight = viewportWidth - parentRect.right - VIEWPORT_MARGIN;
+    const spaceLeft = parentRect.left - VIEWPORT_MARGIN;
     const shouldFlipLeft = spaceRight < naturalWidth + FLYOUT_GAP && spaceLeft >= spaceRight;
 
     let left = shouldFlipLeft
-      ? triggerRect.left - naturalWidth - FLYOUT_GAP
-      : triggerRect.right + FLYOUT_GAP;
+      ? parentRect.left - naturalWidth - FLYOUT_GAP
+      : parentRect.right + FLYOUT_GAP;
 
     left = Math.min(
       Math.max(VIEWPORT_MARGIN, left),
@@ -325,13 +324,16 @@ class DesktopHeaderMenu {
 
     const minTop = Math.max(VIEWPORT_MARGIN, headerBottom + 6);
     const maxViewportHeight = Math.max(MIN_SUBMENU_HEIGHT, viewportHeight - minTop - VIEWPORT_MARGIN);
+    const triggerCenterY = triggerRect.top + triggerRect.height / 2;
 
-    let top = triggerRect.top - 8;
+    let top = triggerCenterY - naturalHeight / 2;
     if (naturalHeight <= maxViewportHeight) {
       if (top + naturalHeight > viewportHeight - VIEWPORT_MARGIN) {
         top = viewportHeight - VIEWPORT_MARGIN - naturalHeight;
       }
       top = Math.max(minTop, top);
+      const arrowTop = Math.min(Math.max(16, triggerCenterY - top), Math.max(16, naturalHeight - 16));
+      submenu.style.setProperty("--submenu-arrow-top", `${Math.round(arrowTop)}px`);
     } else {
       top = minTop;
       submenu.style.maxHeight = `${Math.floor(maxViewportHeight)}px`;
