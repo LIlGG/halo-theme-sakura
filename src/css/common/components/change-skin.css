@@ -62,7 +62,7 @@
   padding: 1rem;
   border-radius: 8px;
   box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.12), 0px 2px 2px 0px rgba(0, 0, 0, 0.24);
-  transition: all 0.3s ease;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-out), transform var(--motion-duration-base) var(--motion-ease-out);
 
   &.cd-is-visible {
     opacity: 1;
@@ -89,11 +89,21 @@
   box-shadow: 0 1px 40px -8px rgba(0, 0, 0, 0.5);
   z-index: 9;
   font-family: "Ubuntu", sans-serif;
-  transform: scaleX(0);
-  transition: 0.5s;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.96);
+  transform-origin: bottom right;
+  transition:
+    opacity var(--motion-duration-base) var(--motion-ease-out),
+    transform var(--motion-duration-base) var(--motion-ease-out),
+    visibility var(--motion-duration-base) var(--motion-ease-out);
 
   &.show {
-    transform: scaleX(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
   }
 
   &::after {
@@ -138,11 +148,15 @@
       background-color: var(--theme-item-background-color);
       border-radius: 50%;
       cursor: pointer;
-
+      transition:
+        background-color var(--motion-duration-fast) var(--motion-ease-out),
+        color var(--motion-duration-fast) var(--motion-ease-out),
+        transform var(--motion-duration-fast) var(--motion-ease-out);
 
       &:hover {
         background-color: var(--theme-color);
         color: var(--theme-color);
+        transform: translateY(-1px);
 
         & svg {
           color: #fff;
@@ -154,11 +168,7 @@
   @mixin screens-md {
     bottom: 1rem;
     right: 70px;
-    transform: scaleY(0);
-
-    &.show {
-      transform: scaleY(1);
-    }
+    transform-origin: right bottom;
 
     &::after {
       display: none;

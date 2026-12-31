@@ -1,7 +1,6 @@
 .post-list {
   margin: 0 0 4rem;
   position: relative;
-  animation: main 0.6s;
 
   & p {
     min-height: 3.75rem;

@@ -2,10 +2,14 @@
   &.is-visible {
     opacity: 0.99;
     visibility: visible;
-    animation: search-visible 0.5s;
     background-repeat: no-repeat;
     background-position: bottom right;
     background-image: var(--search-form-background);
+
+    & .search-form-inner {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   & .search-form-input {
@@ -74,7 +78,9 @@
 }
 
 .search-form-modal {
-  transition: visibility 0.25s ease, opacity 0.25s ease;
+  transition:
+    visibility var(--motion-duration-base) var(--motion-ease-out),
+    opacity var(--motion-duration-base) var(--motion-ease-out);
   overflow: hidden;
   z-index: 10;
   position: fixed;
@@ -100,27 +106,14 @@
     height: 285px;
     top: 0;
     bottom: 0;
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity var(--motion-duration-slow) var(--motion-ease-out),
+      transform var(--motion-duration-slow) var(--motion-ease-out);
 
     & p {
       padding-left: 24px;
     }
-  }
-}
-
-@keyframes search-visible {
-  0% {
-    transform: scale(0);
-  }
-
-  55% {
-    transform: scale(1);
-  }
-
-  70% {
-    transform: scale(0.98);
-  }
-
-  100% {
-    transform: scale(1);
   }
 }

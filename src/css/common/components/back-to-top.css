@@ -7,7 +7,9 @@
   width: 4.5rem;
   height: 900px;
   background-size: contain;
-  transition: all 0.5s ease-in-out;
+  transition:
+    top var(--motion-duration-slow) var(--motion-ease-out),
+    opacity var(--motion-duration-base) var(--motion-ease-out);
   opacity: 1;
   background: var(--cd-top-image);
   cursor: var(--cursor-hover);
@@ -63,7 +65,9 @@
   border-radius: 8px;
   box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.12), 0px 2px 2px 0px rgba(0, 0, 0, 0.24);
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition:
+    opacity var(--motion-duration-base) var(--motion-ease-out),
+    transform var(--motion-duration-base) var(--motion-ease-out);
   pointer-events: none;
 
   &.cd-is-visible {

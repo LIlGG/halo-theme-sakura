@@ -4,6 +4,13 @@
   /* 主题亮度 */
   --theme-brightness: 1;
 
+  /* 动效曲线与时长 */
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 260ms;
+  --motion-duration-slow: 420ms;
+
   /* layout - content */
   --site-content-max-width: 780px;
   --site-content-background-color: rgba(255, 255, 255, 0.8);
