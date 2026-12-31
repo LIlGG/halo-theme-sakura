@@ -31,34 +31,146 @@ export default class Post {
     });
   }
 
+  private rewardEvents?: AbortController;
+
   /**
-   * 自动计算打赏弹出位置
-   * 子菜单位置为：父菜单宽度 / 2 - 子菜单宽度 / 2
+   * 清理赞赏弹层的全局事件监听
+   */
+  private cleanupRewardEvents() {
+    if (this.rewardEvents) {
+      this.rewardEvents.abort();
+      this.rewardEvents = undefined;
+    }
+  }
+
+  /**
+   * 计算赞赏浮层的纵向方向（默认向上，顶部空间不足时自动翻向下）与横向视口防溢出偏移。
+   */
+  private updateRewardPopoverPlacement(
+    wrapper: HTMLElement,
+    trigger: HTMLButtonElement,
+    popover: HTMLElement
+  ) {
+    popover.style.setProperty("--reward-shift-x", "0px");
+
+    const triggerRect = trigger.getBoundingClientRect();
+    const popoverWidth = popover.offsetWidth;
+    const popoverHeight = popover.offsetHeight;
+
+    const header = document.querySelector<HTMLElement>(".site-header");
+    let topInset = 0;
+    if (header) {
+      const headerRect = header.getBoundingClientRect();
+      if (headerRect.top <= 4 && headerRect.bottom > 0) {
+        topInset = headerRect.bottom;
+      }
+    }
+
+    const verticalGap = 18;
+    const spaceAbove = triggerRect.top - topInset;
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
+    const shouldFlipBottom = spaceAbove < popoverHeight + verticalGap && spaceBelow > spaceAbove;
+    wrapper.classList.toggle("is-bottom", shouldFlipBottom);
+
+    const viewportPadding = 16;
+    const centerX = triggerRect.left + triggerRect.width / 2;
+    const naturalLeft = centerX - popoverWidth / 2;
+    const naturalRight = centerX + popoverWidth / 2;
+    let shiftX = 0;
+    if (naturalLeft < viewportPadding) {
+      shiftX = viewportPadding - naturalLeft;
+    } else if (naturalRight > window.innerWidth - viewportPadding) {
+      shiftX = window.innerWidth - viewportPadding - naturalRight;
+    }
+    popover.style.setProperty("--reward-shift-x", `${Math.round(shiftX)}px`);
+  }
+
+  /**
+   * 注册文章赞赏按钮交互（点击浮动弹出、外部点击与 Esc 收起，并自适应视口方向）。
    */
   @documentFunction()
   public autoCalculateSubmenuPosition() {
-    const reword = sakura.getThemeConfig("post", "reward", Array<ThemeConfig>);
-    if (!reword || reword.length === 0) {
+    this.cleanupRewardEvents();
+
+    const reward = sakura.getThemeConfig("post", "reward", Array<ThemeConfig>);
+    if (!reward || reward.length === 0) {
       return;
     }
-    const rewordOpenElement = document.querySelector(".reward-open") as HTMLElement;
-    if (!rewordOpenElement) {
-      return;
-    }
-    const rewardMainElement = rewordOpenElement.querySelector(".reward-main") as HTMLElement;
-    if (!rewardMainElement) {
+    const wrapper = document.querySelector<HTMLElement>(".single-reward .reward-wrapper");
+    const trigger = wrapper?.querySelector<HTMLButtonElement>(".reward-open");
+    const popover = wrapper?.querySelector<HTMLElement>(".reward-main");
+    if (!wrapper || !trigger || !popover) {
       return;
     }
 
-    const parentWidth = rewordOpenElement.offsetWidth;
-    // 由于 rewardMainElement 为隐藏元素，因此需要先显示出来，才能获取到其宽度
-    rewardMainElement.style.visibility = "hidden";
-    rewardMainElement.style.display = "block";
-    const subWidth = rewardMainElement.offsetWidth;
-    rewardMainElement.style.display = "none";
-    rewardMainElement.style.visibility = "visible";
-    const subLeft = parentWidth / 2 - subWidth / 2;
-    rewardMainElement.style.left = `${subLeft}px`;
+    const events = new AbortController();
+    this.rewardEvents = events;
+    const listenerOptions = { signal: events.signal };
+
+    const setOpen = (open: boolean) => {
+      if (open) {
+        this.updateRewardPopoverPlacement(wrapper, trigger, popover);
+      }
+      wrapper.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+      popover.setAttribute("aria-hidden", String(!open));
+      popover.inert = !open;
+    };
+
+    trigger.addEventListener(
+      "click",
+      () => {
+        setOpen(!wrapper.classList.contains("is-open"));
+      },
+      listenerOptions
+    );
+
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (!wrapper.classList.contains("is-open")) {
+          return;
+        }
+        if (event.target instanceof Node && !wrapper.contains(event.target)) {
+          setOpen(false);
+        }
+      },
+      listenerOptions
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape" || !wrapper.classList.contains("is-open")) {
+          return;
+        }
+        const hadFocusInside =
+          document.activeElement instanceof Node && wrapper.contains(document.activeElement);
+        setOpen(false);
+        if (hadFocusInside) {
+          trigger.focus();
+        }
+      },
+      listenerOptions
+    );
+
+    window.addEventListener(
+      "resize",
+      () => {
+        if (wrapper.classList.contains("is-open")) {
+          this.updateRewardPopoverPlacement(wrapper, trigger, popover);
+        }
+      },
+      listenerOptions
+    );
+
+    window.addEventListener(
+      "pjax:send",
+      () => {
+        this.cleanupRewardEvents();
+      },
+      { once: true, signal: events.signal }
+    );
   }
 
   /**
