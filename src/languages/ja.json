@@ -86,8 +86,11 @@
     "categories": {
       "title": "分類",
       "item_title": "分類：{{ title }}",
-      "radar_title": "$t(page.categories.title) レーダーチャート",
-      "radar_series_title": "$t(page.categories.title) 数量"
+      "radar_title": "$t(page.categories.title) 分布",
+      "radar_series_title": "$t(page.categories.title) 数量",
+      "view_radar": "レーダー",
+      "view_bars": "棒グラフ",
+      "posts_unit": "記事"
     },
     "photos": {
       "title": "ギャラリー",
@@ -225,6 +228,12 @@
   },
   "theme": {
     "change_button_text": "テーマ切り替え | SCHEME TOOL"
+  },
+  "footer": {
+    "runtime_prefix": "そっと運営を続けて",
+    "stats_posts": "記事",
+    "stats_comments": "コメント",
+    "stats_visits": "訪問"
   },
   "language": {
     "switch": "言語を切り替え"

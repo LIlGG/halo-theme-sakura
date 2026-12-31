@@ -12,7 +12,7 @@
       </a>
       <div class="meta">
         <h3 itemprop="name">
-          <a th:href="${site.url}" itemprop="url" rel="author" th:text="${post.owner.displayName}" aria-label="website address"></a>
+          <a data-pjax th:href="${post.owner.permalink ?: site.url}" itemprop="url" rel="author" th:text="${post.owner.displayName}" aria-label="author profile"></a>
         </h3>
       </div>
     </div>

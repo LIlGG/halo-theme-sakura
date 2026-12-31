@@ -91,8 +91,11 @@
     "categories": {
       "title": "Post Category",
       "item_title": "Category: {{ title }}",
-      "radar_title": "$t(page.categories.title) Radar Chart",
-      "radar_series_title": "$t(page.categories.title) Quantity"
+      "radar_title": "$t(page.categories.title) Distribution",
+      "radar_series_title": "$t(page.categories.title) Quantity",
+      "view_radar": "Radar",
+      "view_bars": "Bars",
+      "posts_unit": "posts"
     },
     "photos": {
       "title": "Images",
@@ -232,6 +235,12 @@
   },
   "theme": {
     "change_button_text": "Switch Theme | SCHEME TOOL"
+  },
+  "footer": {
+    "runtime_prefix": "Quietly running for",
+    "stats_posts": "Posts",
+    "stats_comments": "Comments",
+    "stats_visits": "Visits"
   },
   "language": {
     "switch": "Switch language"
