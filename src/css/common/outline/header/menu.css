@@ -1,12 +1,12 @@
 .lower-container {
-  position: absolute;
+  position: relative;
+  max-width: 100%;
   text-align: center;
-  pointer-events: none;
 
   & .lower {
     font-size: 1rem;
     position: relative;
-    pointer-events: auto;
+    max-width: 100%;
     animation: fadeInRight 1s;
   }
 
@@ -15,17 +15,11 @@
       display: none;
     }
   }
-
-  @mixin screens-xl {
-    & .lower {
-      left: 15px;
-    }
-  }
 }
 
 .navbar {
   position: relative;
-  float: right;
+  max-width: 100%;
   animation: fadeInRight 0.2s;
 
   & ul,
@@ -38,16 +32,38 @@
     margin: 0;
     padding: 0;
     display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow: visible;
+
+    &.is-overflowing {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 1.125rem 0;
+      margin: -1.125rem 0;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
 
     & .menu-item {
       display: flex;
       justify-content: center;
       position: relative;
+      flex-shrink: 0;
 
-      &:hover {
+      html:not(.sakura-menu-enhanced) &:hover {
         & > .sub-menu {
           display: inline-block !important;
           transition: all 0.4s;
+        }
+      }
+
+      &.is-submenu-open {
+        & > a {
+          color: var(--theme-color);
         }
       }
     }
@@ -61,23 +77,72 @@
       top: 50%;
       transform: translateY(-50%);
       background: var(--background-color);
-      z-index: 10;
+      z-index: 30;
       padding: 0.625rem;
       width: auto;
+      max-width: calc(100vw - 24px);
       text-align: center;
       border-radius: 5px;
       box-shadow: 0 1px 40px -8px rgba(0, 0, 0, 0.5);
+      box-sizing: border-box;
       animation: menuFadeInRight 0.3s 0.1s ease both;
+
+      &.is-open {
+        display: block;
+        position: fixed;
+        transform: none;
+        animation: submenuFlyoutIn 0.25s ease;
+      }
+
+      &.is-open.is-flipped {
+        animation: submenuFlyoutInLeft 0.25s ease;
+      }
+
+      &.is-scrollable {
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+
+        &::before {
+          display: none;
+        }
+
+        &::-webkit-scrollbar {
+          width: 5px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background: rgba(150, 150, 150, 0.45);
+          border-radius: 999px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background: transparent;
+        }
+      }
 
       &::before {
         content: "";
         position: absolute;
-        top: 50%;
+        top: var(--submenu-arrow-top, 50%);
         left: -20px;
         transform: translateY(-50%);
         border-width: 10px;
         border-style: solid;
         border-color: transparent var(--background-color) transparent transparent;
+      }
+
+      &.is-flipped::before {
+        left: auto;
+        right: -20px;
+        border-color: transparent transparent transparent var(--background-color);
+      }
+
+      & .menu-item > a {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
     }
 
@@ -93,9 +158,13 @@
         transform: none;
         animation: fadeInUp 0.3s 0.1s ease both;
 
+        &.is-open {
+          animation: fadeInUp 0.25s ease;
+        }
+
         &::before {
           top: -20px;
-          left: 50%;
+          left: var(--submenu-arrow-left, 50%);
           margin-left: -10px;
           transform: none;
           border-color: transparent transparent;
@@ -156,6 +225,30 @@
     & .navbar.hide {
       display: none;
     }
+  }
+}
+
+@keyframes submenuFlyoutIn {
+  0% {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes submenuFlyoutInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
