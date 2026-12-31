@@ -43,7 +43,49 @@ export default class Post {
   }
 
   /**
-   * 注册文章赞赏按钮交互（支持点击原地展开/收起与 Esc 关闭）
+   * 计算赞赏浮层的纵向方向（默认向上，顶部空间不足时自动翻向下）与横向视口防溢出偏移。
+   */
+  private updateRewardPopoverPlacement(
+    wrapper: HTMLElement,
+    trigger: HTMLButtonElement,
+    popover: HTMLElement
+  ) {
+    popover.style.setProperty("--reward-shift-x", "0px");
+
+    const triggerRect = trigger.getBoundingClientRect();
+    const popoverWidth = popover.offsetWidth;
+    const popoverHeight = popover.offsetHeight;
+
+    const header = document.querySelector<HTMLElement>(".site-header");
+    let topInset = 0;
+    if (header) {
+      const headerRect = header.getBoundingClientRect();
+      if (headerRect.top <= 4 && headerRect.bottom > 0) {
+        topInset = headerRect.bottom;
+      }
+    }
+
+    const verticalGap = 18;
+    const spaceAbove = triggerRect.top - topInset;
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
+    const shouldFlipBottom = spaceAbove < popoverHeight + verticalGap && spaceBelow > spaceAbove;
+    wrapper.classList.toggle("is-bottom", shouldFlipBottom);
+
+    const viewportPadding = 16;
+    const centerX = triggerRect.left + triggerRect.width / 2;
+    const naturalLeft = centerX - popoverWidth / 2;
+    const naturalRight = centerX + popoverWidth / 2;
+    let shiftX = 0;
+    if (naturalLeft < viewportPadding) {
+      shiftX = viewportPadding - naturalLeft;
+    } else if (naturalRight > window.innerWidth - viewportPadding) {
+      shiftX = window.innerWidth - viewportPadding - naturalRight;
+    }
+    popover.style.setProperty("--reward-shift-x", `${Math.round(shiftX)}px`);
+  }
+
+  /**
+   * 注册文章赞赏按钮交互（点击浮动弹出、外部点击与 Esc 收起，并自适应视口方向）。
    */
   @documentFunction()
   public autoCalculateSubmenuPosition() {
@@ -55,8 +97,8 @@ export default class Post {
     }
     const wrapper = document.querySelector<HTMLElement>(".single-reward .reward-wrapper");
     const trigger = wrapper?.querySelector<HTMLButtonElement>(".reward-open");
-    const drawer = wrapper?.querySelector<HTMLElement>(".reward-main");
-    if (!wrapper || !trigger) {
+    const popover = wrapper?.querySelector<HTMLElement>(".reward-main");
+    if (!wrapper || !trigger || !popover) {
       return;
     }
 
@@ -65,12 +107,13 @@ export default class Post {
     const listenerOptions = { signal: events.signal };
 
     const setOpen = (open: boolean) => {
+      if (open) {
+        this.updateRewardPopoverPlacement(wrapper, trigger, popover);
+      }
       wrapper.classList.toggle("is-open", open);
       trigger.setAttribute("aria-expanded", String(open));
-      if (drawer) {
-        drawer.setAttribute("aria-hidden", String(!open));
-        drawer.inert = !open;
-      }
+      popover.setAttribute("aria-hidden", String(!open));
+      popover.inert = !open;
     };
 
     trigger.addEventListener(
@@ -82,15 +125,39 @@ export default class Post {
     );
 
     document.addEventListener(
+      "click",
+      (event) => {
+        if (!wrapper.classList.contains("is-open")) {
+          return;
+        }
+        if (event.target instanceof Node && !wrapper.contains(event.target)) {
+          setOpen(false);
+        }
+      },
+      listenerOptions
+    );
+
+    document.addEventListener(
       "keydown",
       (event) => {
-        if (event.key === "Escape" && wrapper.classList.contains("is-open")) {
-          const hadFocusInside =
-            document.activeElement instanceof Node && wrapper.contains(document.activeElement);
-          setOpen(false);
-          if (hadFocusInside) {
-            trigger.focus();
-          }
+        if (event.key !== "Escape" || !wrapper.classList.contains("is-open")) {
+          return;
+        }
+        const hadFocusInside =
+          document.activeElement instanceof Node && wrapper.contains(document.activeElement);
+        setOpen(false);
+        if (hadFocusInside) {
+          trigger.focus();
+        }
+      },
+      listenerOptions
+    );
+
+    window.addEventListener(
+      "resize",
+      () => {
+        if (wrapper.classList.contains("is-open")) {
+          this.updateRewardPopoverPlacement(wrapper, trigger, popover);
         }
       },
       listenerOptions

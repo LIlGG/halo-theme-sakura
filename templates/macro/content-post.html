@@ -52,23 +52,21 @@
             type="button"
             class="reward-open"
             aria-expanded="false"
-            aria-controls="post-reward-drawer"
+            aria-controls="post-reward-popover"
           >
             <span class="iconify" data-icon="solar:cup-hot-linear" aria-hidden="true"></span>
             <span data-i18n="post.reward_button">赞赏支持</span>
           </button>
-          <div id="post-reward-drawer" class="reward-main" aria-hidden="true" inert>
-            <div class="reward-drawer-inner">
-              <div class="reward-panel">
-                <ul class="reward-row">
-                  <li th:each="item : ${theme.config.post.reward}">
-                    <div class="reward-qr-frame">
-                      <img th:src="${item.code}" th:alt="${item.label ?: 'reward'}" width="160" height="160" loading="lazy" />
-                    </div>
-                    <span class="reward-name" th:text="${item.label}"></span>
-                  </li>
-                </ul>
-              </div>
+          <div id="post-reward-popover" class="reward-main" aria-hidden="true" inert>
+            <div class="reward-panel">
+              <ul class="reward-row">
+                <li th:each="item : ${theme.config.post.reward}">
+                  <div class="reward-qr-frame">
+                    <img th:src="${item.code}" th:alt="${item.label ?: 'reward'}" width="160" height="160" loading="lazy" />
+                  </div>
+                  <span class="reward-name" th:text="${item.label}"></span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
