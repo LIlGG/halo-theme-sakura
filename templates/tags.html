@@ -17,7 +17,7 @@
     <div class="tags-container">
       <th:block th:if="${theme.config.tagAndCategory.tag_cloud}">
         <div class="tag-wordcloud-container">
-          <script type="text/javascript" th:inline="javascript">
+          <script data-pjax type="text/javascript" th:inline="javascript">
             (function() {
               const tagData = /*[[${tagFinder.listAll()}]]*/ [];
 

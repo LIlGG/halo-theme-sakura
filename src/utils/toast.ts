@@ -70,8 +70,10 @@ export default class Toast {
     this._t.style.textAlign = "center";
     this._t.style.zIndex = "99999";
     if (typeof this._settings.top === "string" && isNaN(Number(this._settings.top))) {
-      if (this._settings.top === "center") {
-        this._t.style.top = `${window.innerHeight / 2}px`;
+      if (this._settings.top === "center" || this._settings.top === "centent") {
+        this._t.style.top = "50%";
+        this._t.style.transform = "translateY(-50%)";
+        this._t.style.borderRadius = "4px";
       } else if (this._settings.top === "top") {
         this._t.style.top = "0px";
       }

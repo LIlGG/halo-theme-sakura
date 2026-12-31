@@ -2,28 +2,38 @@ import { documentFunction, sakura } from "../main";
 
 export default class Search {
   /**
-   * 注册搜索框点击事件
+   * 注册搜索框提交事件
    */
   @documentFunction()
   public registerSearchForm() {
-    const searchElement = document.querySelector(".search-form-inner") as HTMLElement;
-    if (!(searchElement && searchElement instanceof HTMLFormElement)) {
+    const searchForms = document.querySelectorAll<HTMLFormElement>("form.search-form-inner");
+    if (searchForms.length === 0) {
       return;
     }
 
-    searchElement.addEventListener("submit", (event) => {
-      if (!sakura.$pjax) {
+    searchForms.forEach((searchForm) => {
+      if (searchForm.dataset.searchFormBound === "true") {
         return;
       }
-      event.preventDefault();
-      const form = event.target;
-      if (!(form && form instanceof HTMLFormElement)) {
-        return;
-      }
-      const action = form.action;
-      const keyword = form.keyword;
-      sakura.$pjax.loadUrl(`${action}?${keyword.name}=${keyword.value}`);
-      sakura.$pjax.refresh();
+      searchForm.dataset.searchFormBound = "true";
+
+      searchForm.addEventListener("submit", (event) => {
+        if (!sakura.$pjax) {
+          return;
+        }
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!(form instanceof HTMLFormElement)) {
+          return;
+        }
+        const action = form.action;
+        const keyword = form.elements.namedItem("keyword");
+        if (!(keyword instanceof HTMLInputElement)) {
+          return;
+        }
+        sakura.$pjax.loadUrl(`${action}?${encodeURIComponent(keyword.name)}=${encodeURIComponent(keyword.value)}`);
+        sakura.$pjax.refresh();
+      });
     });
   }
 }
